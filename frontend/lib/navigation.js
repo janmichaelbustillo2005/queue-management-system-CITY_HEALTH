@@ -130,7 +130,8 @@ export function navigationFor(account) {
       { id: "patient-queue", label: "Patient Queue", items: [
         link("my-queue", "My Patient Queue", "fas fa-user-md", account.homeHref, (at) => at.path === account.homeHref),
         // PH1: the doctor's own completed and cancelled visits (the API returns only its own).
-        link("patient-history", "Patient History", "fas fa-clipboard-list", "/patient-history", (at) => at.path === "/patient-history")
+        link("patient-history", "Patient History", "fas fa-clipboard-list", "/patient-history", (at) => at.path === "/patient-history"),
+        link("doctor-analytics", "Analytics", "fas fa-chart-bar", "/doctor-analytics", (at) => at.path === "/doctor-analytics")
       ] },
       queueMonitoring
     ];

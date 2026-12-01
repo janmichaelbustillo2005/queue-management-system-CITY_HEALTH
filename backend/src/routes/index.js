@@ -1,6 +1,7 @@
 const express = require("express");
 const jwt = require("jsonwebtoken");
-const { randomUUID } = require("node:crypto");
+const { randomUUID, randomBytes } = require("node:crypto");
+const bcrypt = require("bcryptjs");
 const env = require("../config/env");
 const { getBusinessDate } = require("../lib/businessDay");
 const { readResidency } = require("../lib/residency");
@@ -47,6 +48,10 @@ const {
   seedCounters,
   setCounterOnline,
   loginUser,
+  changeOwnPassword,
+  completeRequiredPasswordChange,
+  resetStaffPassword,
+  verifyAccountPassword,
   getUsers,
   getArchivedUsers,
   createUser,
@@ -77,6 +82,7 @@ const {
   hasCallAnnouncement
 } = require("../services/settingsService");
 const { autocompleteAddresses, resolvePlaceAddress, verifyPlaceToken } = require("../services/addressSearchService");
+const { passwordVerificationLimiter } = require("../middleware/rateLimit");
 
 const router = express.Router();
 
@@ -146,12 +152,16 @@ router.post("/auth/login", async (req, res) => {
   try {
     const { id_num, password } = req.body;
     const verifiedUser = await loginUser(id_num, password);
-    const user = { id_num: verifiedUser.id_num, role: verifiedUser.role, doctor_name: verifiedUser.doctor_name };
+    const user = {
+      id_num: verifiedUser.id_num, role: verifiedUser.role, doctor_name: verifiedUser.doctor_name,
+      must_change_password: Boolean(verifiedUser.must_change_password)
+    };
     const sessionId = randomUUID();
     const session = await createAuthSession(verifiedUser, sessionId);
     const token = jwt.sign(
       {
         id_num: user.id_num, role: user.role, doctor_name: user.doctor_name,
+        must_change_password: user.must_change_password,
         jti: sessionId, exp: Math.floor(Date.parse(session.expires_at) / 1000)
       },
       env.jwtSecret,
@@ -163,6 +173,61 @@ router.post("/auth/login", async (req, res) => {
     res.json({ success: true, token, user });
   } catch (error) {
     res.status(error.statusCode || 401).json({ success: false, message: error.message });
+  }
+});
+
+function passwordSessionToken(account) {
+  const sessionId = randomUUID();
+  return createAuthSession(account, sessionId).then((session) => ({
+    token: jwt.sign({
+      id_num: account.id_num, role: account.role, doctor_name: account.doctor_name || null,
+      must_change_password: false, jti: sessionId,
+      exp: Math.floor(Date.parse(session.expires_at) / 1000)
+    }, env.jwtSecret, { algorithm: "HS256" }),
+    user: { id_num: account.id_num, role: account.role, doctor_name: account.doctor_name || null, must_change_password: false }
+  }));
+}
+
+router.get("/auth/status", authenticateToken, (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  res.json({ success: true, must_change_password: req.user.must_change_password === true,
+    user: { id_num: req.authSession.id_num, role: req.authSession.role, doctor_name: req.authSession.doctor_name || null,
+      must_change_password: req.user.must_change_password === true } });
+});
+
+router.post("/auth/password/change", authenticateToken, passwordVerificationLimiter, async (req, res) => {
+  try {
+    const { current_password, new_password, confirm_password } = req.body || {};
+    if (typeof confirm_password !== "string" || !confirm_password) {
+      return res.status(400).json({ success: false, field: "confirm_password", message: "This field is required." });
+    }
+    if (new_password !== confirm_password) {
+      return res.status(400).json({ success: false, field: "confirm_password", message: "Passwords do not match." });
+    }
+    const account = await changeOwnPassword(req.authSession.id_num, req.user.jti, current_password, new_password);
+    const session = await passwordSessionToken(account);
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ success: true, message: "Password changed successfully.", ...session });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({ success: false, ...(error.field ? { field: error.field } : {}), message: error.message });
+  }
+});
+
+router.post("/auth/password/complete", authenticateToken, passwordVerificationLimiter, async (req, res) => {
+  try {
+    const { new_password, confirm_password } = req.body || {};
+    if (typeof confirm_password !== "string" || !confirm_password) {
+      return res.status(400).json({ success: false, field: "confirm_password", message: "This field is required." });
+    }
+    if (new_password !== confirm_password) {
+      return res.status(400).json({ success: false, field: "confirm_password", message: "Passwords do not match." });
+    }
+    const account = await completeRequiredPasswordChange(req.authSession.id_num, req.user.jti, new_password);
+    const session = await passwordSessionToken(account);
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ success: true, message: "Password changed successfully.", ...session });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({ success: false, ...(error.field ? { field: error.field } : {}), message: error.message });
   }
 });
 
@@ -621,6 +686,25 @@ router.get("/doctor/patient-history/:id", authenticateToken, async (req, res) =>
   }
 });
 
+// Read-only doctor reports. The service resolves the persisted doctor; no request can select one.
+for (const [suffix, method] of [["", "summary"], ["/records", "records"], ["/export", "export"]]) {
+  router.get(`/doctor/analytics${suffix}`, authenticateToken, authorizeRole(["admin"]), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const data = await require("../services/doctorAnalyticsService")[method](req.query || {}, req.user);
+      if (method === "export") {
+        res.setHeader("Content-Type", "text/csv; charset=utf-8");
+        res.setHeader("Content-Disposition", `attachment; filename="doctor-analytics_${data.from}_${data.to}.csv"`);
+        return res.send(data.csv);
+      }
+      return res.json({ success: true, data });
+    } catch (error) {
+      const status = [400, 401, 403].includes(error.statusCode) ? error.statusCode : 503;
+      return res.status(status).json({ success: false, message: status === 503 ? "Doctor Analytics data is unavailable. Please retry." : error.message });
+    }
+  });
+}
+
 // RR1 intervention: Frontdesk or Superadmin move a serving visit whose doctor signed out to a
 // signed-in, free doctor. Authority is the persisted account (checked again in the database).
 router.post("/queue/transfer", authenticateToken, async (req, res) => {
@@ -875,6 +959,31 @@ router.get("/users", authenticateToken, authorizeRole(["superadmin"]), async (_r
     res.json({ success: true, users });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+router.post("/users/:id_num/reset-password", authenticateToken, authorizeRole(["superadmin"]), passwordVerificationLimiter, async (req, res) => {
+  try {
+    const targetIdNum = String(req.params.id_num || "").trim();
+    const { current_password } = req.body || {};
+    if (typeof current_password !== "string" || !current_password) {
+      return res.status(400).json({ success: false, field: "current_password", message: "This field is required." });
+    }
+    if (targetIdNum === req.authSession.id_num) {
+      return res.status(403).json({ success: false, message: "Use Change Password to update your own account." });
+    }
+    if (!(await verifyAccountPassword(req.authSession.id_num, current_password))) {
+      return res.status(400).json({ success: false, field: "current_password", message: "Super Admin password is incorrect." });
+    }
+    const temporaryPassword = randomBytes(24).toString("base64url");
+    const temporaryPasswordHash = await bcrypt.hash(temporaryPassword, 10);
+    const reset = await resetStaffPassword(targetIdNum, req.authSession.id_num, req.user.jti, temporaryPasswordHash);
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ success: true, message: "Password reset successfully.", temporary_password: temporaryPassword,
+      account: { id_num: reset.id_num, role: reset.role, display_name: reset.display_name || null,
+        doctor_name: reset.doctor_name || null, reset_at: reset.reset_at } });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({ success: false, ...(error.field ? { field: error.field } : {}), message: error.message });
   }
 });
 

@@ -299,9 +299,10 @@ test("local development memory supports the same returning-patient workflow", as
   assert.equal(overview.patients[0].patient_record_id, first.body.patient_record.id);
 });
 
-test("the public website registration route is unchanged and creates no record", async () => {
+test("the website registration route stays available to Front Desk staff and creates no patient profile", async () => {
   const h = withRecords();
-  const response = await h.request("POST", "/queue/website", { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: "Walk In", serviceType: "checkup" }, null);
+  const response = await h.request("POST", "/queue/website", { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: "Walk In", serviceType: "checkup" },
+    { id_num: "frontdesk", role: "admin", doctor_name: null });
   assert.equal(response.status, 200);
   assert.equal(h.database.patient_records.length, 0);
   assert.equal(Object.hasOwn(h.database.patients[0], "patient_record_id"), false);

@@ -91,6 +91,7 @@ function createRealAuthHarness(options = {}) {
   }
   load("routes/index.js", {
     express: { Router: () => router }, jsonwebtoken: jwt, "node:crypto": crypto,
+    "bcryptjs": require("bcryptjs"), "../middleware/rateLimit": { passwordVerificationLimiter: (_req, _res, next) => next() },
     "../config/env": config, "../lib/businessDay": require("../../src/lib/businessDay"), "../lib/wpsPriority": require("../../src/lib/wpsPriority"), "../lib/confirmationGate": require("../../src/lib/confirmationGate"), "../lib/residency": require("../../src/lib/residency"),
     "../middleware/auth": auth, "../services/presenceService": presence,
     "../services/queueService": h.service, "../services/addressSearchService": require("../../src/services/addressSearchService"), "../services/settingsService": h.settings
@@ -125,7 +126,7 @@ function createRealAuthHarness(options = {}) {
     const headers = {};
     if (authorization != null) headers.authorization = authorization;
     else if (token) headers.authorization = `Bearer ${token}`;
-    const req = { headers, body, query: {}, params: {} };
+    const req = { headers, body, query: {}, params: {}, path: route, method: method.toUpperCase() };
     const res = {
       statusCode: 200, headers: {}, status(code) { this.statusCode = code; return this; },
       json(data) { this.body = clone(data); return this; }, send(data) { this.body = data; return this; },

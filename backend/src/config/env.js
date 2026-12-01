@@ -95,6 +95,13 @@ const env = {
   smsGatewayAddress: process.env.SMS_GATEWAY_ADDRESS || "",
   gatewayApiToken: (process.env.GATEWAY_API_TOKEN || "").trim(),
   jwtSecret: readJwtSecret(process.env.JWT_SECRET),
+  recovery: {
+    enabled: ["1", "true", "yes", "on"].includes(String(process.env.RECOVERY_ENABLED || "").trim().toLowerCase()),
+    otpHmacKey: process.env.RECOVERY_OTP_HMAC_KEY || "",
+    mailEncryptionKey: process.env.RECOVERY_MAIL_ENCRYPTION_KEY || "",
+    mailerUrl: (process.env.MAILER_SERVICE_URL || "").trim().replace(/\/+$/u, ""),
+    mailerToken: (process.env.MAILER_SERVICE_TOKEN || "").trim()
+  },
   // RES2: Google Places address search for the Residency bar (Places API (New)). Server-side only;
   // off when unset, and the form then uses its verified barangay list and manual entry.
   googleMapsApiKey: (process.env.GOOGLE_MAPS_API_KEY || "").trim(),

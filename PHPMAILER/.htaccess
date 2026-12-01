@@ -1,0 +1,13 @@
+# PHPMailer library is included by the server, not served to browsers.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^ - [R=404,L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Deny from all
+  </IfModule>
+</IfModule>

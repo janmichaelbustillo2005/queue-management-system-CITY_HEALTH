@@ -7,6 +7,8 @@ const { canRegisterPatients } = require("../services/queueService");
 // proxies make the address unreliable. Counts live in this process, so a restart clears them.
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const LOGIN_MAX_FAILURES = 10;
+const PASSWORD_WINDOW_MS = 15 * 60 * 1000;
+const PASSWORD_MAX_FAILURES = 5;
 const REGISTRATION_WINDOW_MS = 60 * 1000;
 const REGISTRATION_MAX_PER_ACCOUNT = 60;
 
@@ -26,6 +28,17 @@ const loginLimiter = rateLimit({
   validate: false,
   keyGenerator: (req) => String(req.body?.id_num ?? "").trim().toLowerCase(),
   handler: limitResponse("Too many failed sign-in attempts for this account. Wait 15 minutes and try again.")
+});
+
+const passwordVerificationLimiter = rateLimit({
+  windowMs: PASSWORD_WINDOW_MS,
+  limit: PASSWORD_MAX_FAILURES,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: false,
+  keyGenerator: (req) => `password:${String(req.user?.id_num || req.body?.id_num || "unknown").trim().toLowerCase()}`,
+  handler: limitResponse("Too many password verification attempts. Wait 15 minutes and try again.")
 });
 
 // Patient registration (POST /api/queue and /api/queue/website) is staff-only: the routes answer 401
@@ -72,4 +85,4 @@ const addressSearchLimiter = rateLimit({
   handler: limitResponse("Map search is busy right now. Choose the barangay from the list, or enter the address manually.")
 });
 
-module.exports = { loginLimiter, registrationLimiter, registeringAccount, addressSearchLimiter };
+module.exports = { loginLimiter, passwordVerificationLimiter, registrationLimiter, registeringAccount, addressSearchLimiter };

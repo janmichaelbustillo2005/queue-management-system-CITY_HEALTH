@@ -116,6 +116,9 @@
 }
 .reveal:hover { background: #f1f5f3; color: var(--brand-forest); }
 .reveal:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 0; }
+.forgotPassword { color: var(--brand-primary); font-size: 13px; font-weight: 600; text-decoration: none; }
+.forgotPassword:hover { text-decoration: underline; }
+.forgotPassword:focus-visible { border-radius: 3px; outline: 2px solid var(--brand-primary); outline-offset: 3px; }
 
 .submit {
   align-items: center;

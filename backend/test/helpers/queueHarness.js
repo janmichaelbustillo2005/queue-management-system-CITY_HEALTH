@@ -515,6 +515,7 @@ function createHarness(options = {}) {
   if (options.rpc) supabase.rpc = options.rpc;
   const service = loadModule("src/services/queueService.js", {
     "../lib/supabase": supabase,
+    "../lib/passwordPolicy": require("../../src/lib/passwordPolicy"),
     // This fake database has no C1 unless a test sets callRpcInstalled, so it is the database
     // ALLOW_LEGACY_TWO_STEP_CALL exists for. allowLegacyTwoStepCall: false models a deployment
     // without the opt-in (I2 Finding 8: Call then refuses).
@@ -557,9 +558,13 @@ function createHarness(options = {}) {
     router[method] = (route, ...middleware) => handlers.set(`${method.toUpperCase()} ${route}`, middleware);
   }
   loadModule("src/routes/index.js", {
+    "../services/doctorAnalyticsService": require("../../src/services/doctorAnalyticsService").createDoctorAnalyticsService({
+      db: supabase, helpers: service, now: () => new Date(clock.now)
+    }),
     express: { Router: () => router },
     jsonwebtoken: {},
     "node:crypto": crypto,
+    "bcryptjs": require("bcryptjs"), "../middleware/rateLimit": { passwordVerificationLimiter: (_req, _res, next) => next() },
     // Route configuration a test needs (RES2: jwtSecret, googleMapsApiKey); empty by default.
     "../config/env": options.env || {},
     "../lib/businessDay": require("../../src/lib/businessDay"), "../lib/wpsPriority": require("../../src/lib/wpsPriority"), "../lib/confirmationGate": require("../../src/lib/confirmationGate"), "../lib/residency": require("../../src/lib/residency"),

@@ -67,7 +67,7 @@ async function mountLogin({ user = null, authLoading = false, login } = {}) {
     user, loading: authLoading,
     login: async (id, password) => { logins.push([id, password]); return login ? login(id, password) : { success: true }; }
   };
-  const router = { push: target => pushes.push(target) };
+  const router = { push: target => pushes.push(target), replace: target => pushes.push(target) };
   const module = { exports: {} };
   vm.runInNewContext(compiled["pages/login.js"], {
     module, exports: module.exports, console: { error() {} },
@@ -153,6 +153,11 @@ test("username and password fields are labelled, autocomplete-aware and keyboard
   const order = nodes(page.tree, node => ["input", "button"].includes(node.type))
     .map(node => node.props.id || node.props["aria-label"] || text(node).trim());
   assert.deepEqual(order, ["id_num", "password", "Show password", "Sign in"]);
+});
+
+test("an already signed-in account with a temporary password is sent to Change Password", async () => {
+  const page = await mountLogin({ user: { id_num: "doctor-test", role: "admin", doctor_name: "Doctor 2", must_change_password: true } });
+  assert.deepEqual(page.pushes, ["/change-password"]);
 });
 
 test("the eye button reveals and hides the password without submitting or losing it", async () => {
@@ -249,12 +254,14 @@ test("while the session is being checked the form is not shown", async () => {
   assert.equal(page.pushes.length, 0);
 });
 
-test("there are no registration, recovery or demo-credential shortcuts, and no secrets on the page", async () => {
+test("the recovery link is visible without credentials and no secrets appear on the page", async () => {
   const page = await mountLogin({ user: null });
   const all = text(page.tree);
-  assert.doesNotMatch(all, /register|sign up|create account|forgot|reset password/i);
+  assert.match(all, /Forgot Password\?/);
+  assert.doesNotMatch(all, /register|sign up|create account|demo-credential/i);
   assert.doesNotMatch(all, /admin00\d|frontdesk123|superadmin123|admin123|demo/i);
-  assert.equal(nodes(page.tree, node => node.type === "a").length, 0);
+  assert.equal(nodes(page.tree, node => node.type === "a").length, 1);
+  assert.equal(nodes(page.tree, node => node.type === "a")[0].props.href, "/forgot-password");
   assert.doesNotMatch(JSON.stringify(page.tree), /token|Bearer|jwt/i);
   assert.equal(nodes(page.tree, node => node.type === "button").length, 2, "only the eye toggle and Sign in");
 });

@@ -2,8 +2,43 @@ const express = require('express');
 const supabase = require('../lib/supabase');
 const env = require('../config/env');
 const { authenticateToken, authorizeRole } = require('../middleware/auth');
+const { listUnservedPatients } = require('../services/unservedPatientsService');
 const router = express.Router();
 router.use(authenticateToken, authorizeRole(['superadmin']));
+
+function csvCell(value) {
+  const text = value == null ? '' : String(value);
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+router.get('/patients/unserved', async (req, res) => {
+  try {
+    const data = await listUnservedPatients(req.query);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json(data);
+  } catch (error) {
+    return res.status(error.statusCode || 503).json({ message: error.statusCode ? error.message : 'Unserved Patients reporting data is unavailable. Please retry.' });
+  }
+});
+
+router.get('/patients/unserved/export', async (req, res) => {
+  try {
+    const data = await listUnservedPatients({ ...req.query, page: 1, limit: 100 });
+    const headers = [['queue_number','Queue Ticket Number'],['patient_name','Patient Name'],['service_type','Healthcare Service'],['doctor','Assigned Doctor'],['created_at','Registration Time'],['status','Current Visit Status'],['classification_label','Service Outcome'],['cancellation_reason','Recorded Cancellation Reason']];
+    const lines = [headers.map(([, label]) => csvCell(label)).join(',')];
+    // Export all pages from this selected date and filter set.
+    for (let page = 1; page <= Math.max(1, Math.ceil(data.total / 100)); page++) {
+      const result = page === 1 ? data : await listUnservedPatients({ ...req.query, page, limit: 100 });
+      for (const row of result.rows) lines.push(headers.map(([key]) => csvCell(row[key])).join(','));
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="unserved-visits_${data.date}.csv"`);
+    return res.send(lines.join('\r\n'));
+  } catch (error) {
+    return res.status(error.statusCode || 503).json({ message: error.statusCode ? error.message : 'Unserved Patients reporting data is unavailable. Please retry.' });
+  }
+});
 
 const FILTER_KEYS = ['search', 'status', 'service', 'doctor', 'date', 'role', 'presence', 'account', 'visit', 'position'];
 // Same values get_central_records accepts (backend/scripts/20261023-phase-b2-records.sql).

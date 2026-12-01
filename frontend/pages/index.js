@@ -5,6 +5,7 @@ import SiteFrame from "../components/SiteFrame";
 import SettingsModal, { defaultQueueSettings } from "../components/SettingsModal";
 import { StaffArchivesModal, StaffConfirmDialog } from "../components/StaffArchives";
 import { StaffProfileDialog } from "../components/StaffProfileDialog";
+import { StaffPasswordResetDialog } from "../components/StaffPasswordResetDialog";
 import QueuePagination from "../components/QueuePagination";
 import { request } from "../lib/api";
 import { OFFERED_SERVICES, serviceName } from "../lib/services";
@@ -251,6 +252,7 @@ export default function HomePage() {
   const [archiveBusy, setArchiveBusy] = useState(false);
   const [archiveError, setArchiveError] = useState("");
   const [profileTarget, setProfileTarget] = useState(null);
+  const [passwordResetTarget, setPasswordResetTarget] = useState(null);
   const [profileNotice, setProfileNotice] = useState("");
   const [queueDoctorFilter, setQueueDoctorFilter] = useState("all");
   const [queueStatusFilter, setQueueStatusFilter] = useState(QUEUE_DEFAULT_VIEW);
@@ -1246,6 +1248,16 @@ export default function HomePage() {
                       </button>
                       <button
                         type="button"
+                        onClick={() => setPasswordResetTarget(u)}
+                        disabled={u.id_num === user.id_num}
+                        className="text-red-600 hover:text-red-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                        title={u.id_num === user.id_num ? "Use Change Password for your own account" : "Reset Password"}
+                        aria-label={`Reset Password ${u.id_num}`}
+                      >
+                        <i className="fas fa-key" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => openArchiveConfirm(u)}
                         className="text-amber-600 hover:text-amber-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                         disabled={u.id_num === user.id_num}
@@ -1290,6 +1302,12 @@ export default function HomePage() {
           account={profileTarget}
           onClose={() => setProfileTarget(null)}
           onSaved={handleProfileSaved}
+        />
+
+        <StaffPasswordResetDialog
+          open={Boolean(passwordResetTarget)}
+          account={passwordResetTarget}
+          onClose={() => setPasswordResetTarget(null)}
         />
 
         <StaffArchivesModal

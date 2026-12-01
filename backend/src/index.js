@@ -60,6 +60,7 @@ app.post(["/api/queue", "/api/queue/website"], registrationLimiter);
 app.use("/api/address-search", addressSearchLimiter);
 
 app.use("/api/records", require("./routes/records"));
+app.use("/api", require("./routes/recovery"));
 app.use("/api", routes);
 
 app.use((error, _req, res, _next) => {

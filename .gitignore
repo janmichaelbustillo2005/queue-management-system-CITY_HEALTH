@@ -1,4 +1,6 @@
 .env
+mailer/.env
+mailer/vendor/
 backend/.env
 frontend/.env
 *.local.php

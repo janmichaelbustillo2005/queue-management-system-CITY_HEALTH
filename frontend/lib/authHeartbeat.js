@@ -3,12 +3,12 @@ export const AUTH_HEARTBEAT_TIMEOUT_MS = 10000;
 
 // Tabs may share one JWT. The server throttles shared-session writes; closing a
 // tab only stops this timer and must never revoke another tab's session.
-export function startAuthHeartbeat({ request, storage, eventTarget, visibilityTarget, timers }) {
+export function startAuthHeartbeat({ request, storage, eventTarget, visibilityTarget, timers, canHeartbeat = () => true }) {
   let stopped = false;
   const pending = new Map();
   const pulse = async () => {
     const token = storage.getItem("city_health_token");
-    if (stopped || !token || pending.has(token)) return;
+    if (stopped || !token || !canHeartbeat() || pending.has(token)) return;
     const controller = new AbortController();
     pending.set(token, controller);
     const timeout = timers.setTimeout(() => controller.abort(), AUTH_HEARTBEAT_TIMEOUT_MS);

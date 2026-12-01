@@ -13,16 +13,16 @@ const secret='phase-b-isolated-tests';
 const okResult={data:{rows:[],total:0,page:1,limit:20,observed_at:'2026-10-23T00:00:00Z'}};
 function harness(rpc=async()=>okResult, doctorDispatchMode) {
  const auth=load('src/middleware/auth.js',{jsonwebtoken:jwt,'../config/env':{jwtSecret:secret},'../services/presenceService':{validateAuthSession:async claims=>{if(claims.jti==='revoked') throw Object.assign(Error('Revoked'),{statusCode:401});return {};}}});
- let chain, calls=[], logs=[];
- const router={use:(...handlers)=>chain=handlers,get:(_path,handler)=>chain.push(handler)};
+ let chain, calls=[], logs=[], routes=[];
+ const router={use:(...handlers)=>chain=handlers,get:(route,handler)=>routes.push({route,handler})};
  const console={warn:(...args)=>logs.push(['warn',...args]),error:(...args)=>logs.push(['error',...args])};
- load('src/routes/records.js',{express:{Router:()=>router},'../middleware/auth':auth,'../config/env':{doctorDispatchMode},'../lib/supabase':{rpc:async(name,args)=>{calls.push({name,args});return rpc(name,args);}}},{console});
+ load('src/routes/records.js',{express:{Router:()=>router},'../middleware/auth':auth,'../config/env':{doctorDispatchMode},'../services/unservedPatientsService':{listUnservedPatients:async()=>({rows:[],total:0})},'../lib/supabase':{rpc:async(name,args)=>{calls.push({name,args});return rpc(name,args);}}},{console});
  return {calls,logs,async request(role,query={},category='patients',session='valid') {
  const token=role?jwt.sign({role,id_num:'safe-test',jti:session},secret):null;
  const req={headers:token?{authorization:`Bearer ${token}`}:{},params:{category},query};
  const res={code:200,headers:{},status(code){this.code=code;return this;},json(body){this.body=body;return this;},setHeader(key,value){this.headers[key]=value;}};
  async function run(i){if(chain[i]) await chain[i](req,res,()=>run(i+1));}
- await run(0);return res;
+ await run(0);const route=routes.find(entry=>entry.route==='/:category');if(route&&res.body===undefined)await route.handler(req,res);return res;
  }};
 }
 test('all records categories reject unauthenticated and non-superadmin identities before storage',async()=>{
@@ -145,16 +145,16 @@ test('D1 shared dispatch asks D1-R for shared attribution and falls back once wh
 // looked up by the stable account ID; stored IDs, counters and history values are never changed.
 function namedHarness(rows, users) {
  const auth=load('src/middleware/auth.js',{jsonwebtoken:jwt,'../config/env':{jwtSecret:secret},'../services/presenceService':{validateAuthSession:async()=>({})}});
- let chain;
- const router={use:(...handlers)=>chain=handlers,get:(_path,handler)=>chain.push(handler)};
+ let chain,routes=[];
+ const router={use:(...handlers)=>chain=handlers,get:(route,handler)=>routes.push({route,handler})};
  const supabase={rpc:async()=>({data:{rows:JSON.parse(JSON.stringify(rows)),total:rows.length,page:1,limit:20}}),
   from:(table)=>({select:async()=>{assert.equal(table,'users');return typeof users==='function'?users():{data:users,error:null};}})};
- load('src/routes/records.js',{express:{Router:()=>router},'../middleware/auth':auth,'../config/env':{},'../lib/supabase':supabase},{console:{warn(){},error(){}}});
+ load('src/routes/records.js',{express:{Router:()=>router},'../middleware/auth':auth,'../config/env':{},'../services/unservedPatientsService':{listUnservedPatients:async()=>({rows:[],total:0})},'../lib/supabase':supabase},{console:{warn(){},error(){}}});
  return async(category)=>{
   const req={headers:{authorization:`Bearer ${jwt.sign({role:'superadmin',id_num:'superadmin',jti:'x'},secret)}`},params:{category},query:{}};
   const res={code:200,headers:{},status(code){this.code=code;return this;},json(body){this.body=body;return this;},setHeader(){}};
   async function run(i){if(chain[i]) await chain[i](req,res,()=>run(i+1));}
-  await run(0);
+  await run(0);const route=routes.find(entry=>entry.route==='/:category');if(route&&res.body===undefined)await route.handler(req,res);
   // The auth middleware does not await next(); wait for the route to answer.
   for(let i=0;i<50&&res.body===undefined;i++) await new Promise((resolve)=>setImmediate(resolve));
   return res;

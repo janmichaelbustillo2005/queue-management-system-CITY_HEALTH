@@ -8,8 +8,6 @@ import SystemLogo from "../components/SystemLogo";
 
 const ANNOUNCE_GAP_MS_DEFAULT = 3000;
 const DISPLAY_POLL_MS = 1500;
-const DISPLAY_FLIP_MS = 10000;
-const DISPLAY_FADE_MS = 400;
 const PYTTSX3_TTS_BASE_URL = (process.env.NEXT_PUBLIC_PYTTSX3_TTS_URL || "http://127.0.0.1:8765").replace(/\/+$/, "");
 const PYTTSX3_HEALTH_TIMEOUT_MS = 6500;
 const PYTTSX3_SPEAK_TIMEOUT_MS = 45000;
@@ -21,44 +19,7 @@ const PYTTSX3_ENABLE_RETRY_MS = 2500;
 const TTS_DEBUG = process.env.NEXT_PUBLIC_TTS_DEBUG !== "0";
 const TTS_LOG_PREFIX = "[QueueDisplay TTS]";
 
-function groupWaitingQueues(displayData, counters, matchService) {
-  const groups = counters.map((counter) => ({ counter, rows: [] }));
-  const servingIds = new Set((displayData?.all_serving || []).map((row) => String(row.id)));
-  const seen = new Set();
-  for (const row of displayData?.waiting_queue || []) {
-    const id = String(row.id);
-    if (row.status !== "waiting" || row.completed_at || servingIds.has(id) || seen.has(id)) continue;
-    seen.add(id);
-    const assignment = row.counter_id ?? row.counter_name;
-    let group = assignment == null ? null : groups.find(({ counter }) =>
-      String(counter.id) === String(assignment) || counter.id_num === assignment || counter.name === assignment);
-    if (!group) group = groups.find(({ counter }) => matchService(row.service_type, counter.service_types || []));
-    if (!group) {
-      const doctor = ["prenatal", "maternity"].includes(row.service_type) ? "Doctor 2"
-        : row.service_type === "family_planning" ? "Doctor 3" : "Doctor 1";
-      group = groups.find(({ counter }) => counter.id_num === doctor);
-    }
-    if (group) group.rows.push(row);
-  }
-  return groups;
-}
-
-// D1 shared dispatch (the backend's dispatch_mode "shared", provisional): one waiting list for
-// all three general doctors, in the backend's priority order. The doctor is announced at Call.
 const SHARED_DISPATCH = "shared";
-const SHARED_WAITING_COUNTER = { id: "shared", id_num: "Next Available Doctor", name: "Next Available Doctor" };
-
-function groupSharedWaitingQueue(displayData) {
-  const servingIds = new Set((displayData?.all_serving || []).map((row) => String(row.id)));
-  const seen = new Set();
-  const rows = (displayData?.waiting_queue || []).filter((row) => {
-    const id = String(row.id);
-    if (row.status !== "waiting" || row.completed_at || servingIds.has(id) || seen.has(id)) return false;
-    seen.add(id);
-    return true;
-  });
-  return [{ counter: SHARED_WAITING_COUNTER, rows }];
-}
 
 // RR1 round robin (dispatch_mode "shared" with dispatch_strategy "round_robin", the backend default):
 // the dispatcher stores each waiting visit's doctor in counter_id, so every doctor has its own list.
@@ -91,55 +52,6 @@ function groupAssignedWaitingQueues(displayData, counters) {
     if (group) group.rows.push(row);
   }
   return { groups, unassigned };
-}
-
-// The waiting lists for the configured dispatch: per doctor (round robin, by stored assignment;
-// service, by assignment else service), or one list for D1 shared dispatch.
-function groupDisplayWaiting(displayData, counters, matchService) {
-  if (isRoundRobinDisplay(displayData)) return groupAssignedWaitingQueues(displayData, counters);
-  if (displayData?.dispatch_mode === SHARED_DISPATCH) return { groups: groupSharedWaitingQueue(displayData), unassigned: [] };
-  return { groups: groupWaitingQueues(displayData, counters, matchService), unassigned: [] };
-}
-
-// The "awaiting doctor assignment" strip above the round-robin waiting cards; the cards give up this
-// height so the waiting view still fits the serving view's measured grid.
-const WAITING_NOTICE_HEIGHT = 44;
-const WAITING_NOTICE_GAP = 12;
-
-function getWaitingPage(rows, previous, pageSize, advance = false) {
-  const ids = rows.map((row) => String(row.id));
-  const positions = new Map(ids.map((id, index) => [id, index]));
-  const size = Math.max(1, Math.floor(pageSize) || 1);
-  const oldStart = previous?.start || 0;
-  const candidates = (previous?.ids || []).slice(oldStart + (advance ? previous.count : 0));
-  const nextId = candidates.find((id) => positions.has(id));
-  const start = nextId == null ? 0 : positions.get(nextId);
-  const pageRows = rows.slice(start, start + size);
-  return { rows: pageRows, ids, start, count: pageRows.length };
-}
-
-function measureWaitingLayout(cardHeight, headerHeight = 64, footerHeight = 44) {
-  const height = cardHeight > 0 ? cardHeight : 408;
-  return { cardHeight: height, headerHeight, footerHeight,
-    pageSize: Math.max(1, Math.floor((height - 2 - headerHeight - footerHeight - 48 - 36) / 48)) };
-}
-
-function startQueueDisplayFlipping(onFade, onSwap, timers = globalThis) {
-  let waiting = false;
-  let transitionTimer = null;
-  const interval = timers.setInterval(() => {
-    onFade(true);
-    transitionTimer = timers.setTimeout(() => {
-      waiting = !waiting;
-      onSwap(waiting);
-      onFade(false);
-      transitionTimer = null;
-    }, DISPLAY_FADE_MS / 2);
-  }, DISPLAY_FLIP_MS);
-  return () => {
-    timers.clearInterval(interval);
-    if (transitionTimer !== null) timers.clearTimeout(transitionTimer);
-  };
 }
 
 let runtimeQueueSettings = { ...defaultQueueSettings };
@@ -283,9 +195,6 @@ export default function QueueDisplayPage() {
   });
 
   const [apiError, setApiError] = useState(null);
-  const [showWaiting, setShowWaiting] = useState(false);
-  const [viewFading, setViewFading] = useState(false);
-  const [waitingVisit, setWaitingVisit] = useState(0);
 
   const announcementQueueRef = useRef([]);
   const announcedKeysRef = useRef(new Set());
@@ -302,7 +211,6 @@ export default function QueueDisplayPage() {
   const ttsHealthCheckPendingRef = useRef(false);
   const ttsHealthRequestSequenceRef = useRef(0);
   const ttsReadyRef = useRef(null);
-  const servingGridRef = useRef(null);
   const displayActiveRef = useRef(true);
   const displayRecoveryInitializedRef = useRef(false);
   const lastAppliedPollStartedAtRef = useRef(null);
@@ -335,11 +243,6 @@ export default function QueueDisplayPage() {
       stopDisplayListener();
     };
   }, []);
-
-  useEffect(() => startQueueDisplayFlipping(setViewFading, (waiting) => {
-    setShowWaiting(waiting);
-    if (waiting) setWaitingVisit((visit) => visit + 1);
-  }), []);
 
   // Bell and speech come from the local Python service without a browser
   // audio-unlock gesture. Action handlers own the live voice ref; React state
@@ -998,9 +901,9 @@ export default function QueueDisplayPage() {
           </div>
         )}
 
-        <div className="queue-display-stage" style={{ position: "relative", opacity: viewFading ? 0 : 1, transition: `opacity ${DISPLAY_FADE_MS / 2}ms ease-in-out` }}>
-          <div className="queue-serving-view" aria-hidden={showWaiting} style={{ visibility: showWaiting ? "hidden" : "visible" }}>
-        <div ref={servingGridRef} className="queue-serving-grid grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="queue-display-stage">
+          <div className="queue-serving-view">
+        <div className="queue-serving-grid grid grid-cols-1 lg:grid-cols-3 gap-6">
           {allCounters.map((counter) => {
             const servingPatient = allServing.find((s) =>
               s.counter_id === counter.id ||
@@ -1032,16 +935,20 @@ export default function QueueDisplayPage() {
                   </div>
                 </div>
 
-                <div className="queue-serving-body flex-1 flex flex-col items-center justify-center p-8 bg-[var(--display-inner-bg)]">
-                  <p className="queue-serving-label text-[10px] text-white/60 uppercase font-black tracking-[0.3em] mb-4">Now Serving</p>
-                  <div className="queue-serving-number w-full bg-[var(--display-card-header)] rounded-2xl py-8 mb-6 border border-[var(--display-border)] flex items-center justify-center min-h-[140px] shadow-inner">
+                <div className="queue-serving-body flex-1 bg-[var(--display-inner-bg)]">
+                  <p className="queue-serving-label text-[10px] text-white/60 uppercase font-black tracking-[0.3em] mb-4">
+                    {"NOW SERVING"}
+                  </p>
+                  <div className="queue-serving-number relative w-full bg-[var(--display-card-header)] rounded-2xl py-8 mb-6 border border-[var(--display-border)] flex items-center justify-center min-h-[140px] shadow-inner">
+                    <div className="queue-now-number">
                     {servingPatient ? (
-                      <div className="text-5xl md:text-7xl font-black queue-number text-[var(--brand-gold-bright)] tracking-tighter flip-in">
+                      <div className="text-5xl md:text-7xl font-black queue-number text-[var(--brand-gold-bright)] tracking-tighter">
                         {servingPatient.queue_number}
                       </div>
                     ) : (
                       <div className="text-5xl md:text-7xl font-black text-white/5 tracking-widest">—</div>
                     )}
+                    </div>
                   </div>
                   <div className="queue-serving-patient text-center h-12">
                     {servingPatient ? (
@@ -1084,7 +991,6 @@ export default function QueueDisplayPage() {
         </div>
 
           </div>
-          <WaitingQueueView displayData={display} counters={allCounters} matchService={matchesDoctor} visible={showWaiting} visit={waitingVisit} sourceGridRef={servingGridRef} />
         </div>
       </main>
 
@@ -1106,12 +1012,13 @@ export default function QueueDisplayPage() {
         .queue-serving-grid { height: 100%; min-height: 0; margin-bottom: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); container-name: queue-counters; container-type: size; }
         .queue-serving-card { min-width: 0; min-height: 0; }
         .queue-serving-card-header, .queue-serving-card-footer, .queue-serving-status { flex-shrink: 0; }
-        .queue-serving-body { min-height: 0; overflow: hidden; }
+        .queue-serving-body { min-height: 0; overflow: hidden; padding: 32px; }
+        .queue-serving-number { height: 140px; min-height: 140px; max-height: 140px; }
         .queue-serving-label, .queue-serving-patient { flex-shrink: 0; }
         @container queue-counters (max-height: 480px) {
           .queue-serving-body { padding: 16px; }
           .queue-serving-label { margin-bottom: 12px; }
-          .queue-serving-number { min-height: 100px; padding-top: 16px; padding-bottom: 16px; margin-bottom: 16px; }
+          .queue-serving-number { height: 100px; min-height: 100px; max-height: 100px; padding-top: 16px; padding-bottom: 16px; margin-bottom: 16px; }
           .queue-serving-patient { height: 40px; }
           .queue-serving-status { padding-bottom: 12px; }
         }
@@ -1121,7 +1028,7 @@ export default function QueueDisplayPage() {
           .queue-serving-card-footer { padding: 8px 16px; }
           .queue-serving-body { padding: 8px; }
           .queue-serving-label { margin-bottom: 8px; font-size: 9px; line-height: 12px; }
-          .queue-serving-number { min-height: 64px; padding-top: 4px; padding-bottom: 4px; margin-bottom: 8px; }
+          .queue-serving-number { height: 64px; min-height: 64px; max-height: 64px; padding-top: 4px; padding-bottom: 4px; margin-bottom: 8px; }
           .queue-serving-number > div { font-size: 48px; line-height: 1; }
           .queue-serving-patient { height: 32px; }
           .queue-serving-patient h4 { font-size: 14px; line-height: 16px; }
@@ -1135,131 +1042,5 @@ export default function QueueDisplayPage() {
         }
       `}</style>
     </div>
-  );
-}
-
-function WaitingQueueView({ displayData, counters, matchService, visible, visit, sourceGridRef }) {
-  const paginationRef = useRef({ visit: 0, pages: {} });
-  const [layout, setLayout] = useState({ cards: {} });
-  const counterKey = counters.map((counter) => `${counter.id}:${counter.id_num}`).join("|");
-  const roundRobin = isRoundRobinDisplay(displayData);
-  // D1 shared dispatch only: one list for every doctor. Round robin keeps one list per doctor.
-  const shared = displayData?.dispatch_mode === SHARED_DISPATCH && !roundRobin;
-  const { groups, unassigned } = groupDisplayWaiting(displayData, counters, matchService);
-  const noticeReserve = unassigned.length ? WAITING_NOTICE_HEIGHT + WAITING_NOTICE_GAP : 0;
-  const previous = paginationRef.current;
-  const advance = visible && visit > 1 && visit !== previous.visit;
-  const pages = groups.map(({ counter, rows }) => {
-    // The single shared list spans the grid and takes the height of a doctor card.
-    const measured = layout.cards[counter.id_num] || (shared && Object.values(layout.cards)[0]) || measureWaitingLayout(408);
-    const cardLayout = noticeReserve
-      ? measureWaitingLayout(measured.cardHeight - noticeReserve, measured.headerHeight, measured.footerHeight)
-      : measured;
-    return { counter, total: rows.length, layout: cardLayout,
-      ...getWaitingPage(rows, previous.pages[counter.id_num], cardLayout.pageSize, advance) };
-  });
-
-  useEffect(() => {
-    // Hidden polls must not mark rows as seen before their next visible turn.
-    if (visible) paginationRef.current = { visit, pages: Object.fromEntries(pages.map((page) => [page.counter.id_num, page])) };
-  });
-
-  useEffect(() => {
-    const sourceGrid = sourceGridRef?.current;
-    if (!sourceGrid) return;
-    const measure = () => {
-      const gridStyle = window.getComputedStyle(sourceGrid);
-      const cards = {};
-      counters.forEach((counter, index) => {
-        const card = sourceGrid.children[index];
-        if (card) cards[counter.id_num] = measureWaitingLayout(card.getBoundingClientRect().height,
-          card.firstElementChild?.getBoundingClientRect().height,
-          card.lastElementChild?.getBoundingClientRect().height);
-      });
-      const next = { cards, gridTemplateColumns: gridStyle.gridTemplateColumns,
-        columnGap: gridStyle.columnGap, rowGap: gridStyle.rowGap };
-      setLayout((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
-    observer?.observe(sourceGrid);
-    Array.from(sourceGrid.children).forEach((card) => {
-      observer?.observe(card);
-      if (card.firstElementChild) observer?.observe(card.firstElementChild);
-      if (card.lastElementChild) observer?.observe(card.lastElementChild);
-    });
-    return () => { window.removeEventListener("resize", measure); observer?.disconnect(); };
-  }, [sourceGridRef, counterKey]);
-
-  return (
-    <section hidden={!visible} aria-label="Waiting Queue" className="queue-waiting-view">
-      {unassigned.length ? (
-        <div className="queue-waiting-notice" role="note" aria-label="Awaiting doctor assignment"
-          style={{ height: WAITING_NOTICE_HEIGHT, marginBottom: WAITING_NOTICE_GAP }}>
-          <span className="queue-waiting-notice-label">Awaiting doctor assignment</span>
-          <span className="queue-waiting-notice-count">{unassigned.length}</span>
-          <span className="queue-waiting-notice-numbers">{unassigned.map((row) => row.queue_number).join("  ·  ")}</span>
-        </div>
-      ) : null}
-      <div className="queue-waiting-grid" style={{ gridTemplateColumns: layout.gridTemplateColumns, columnGap: layout.columnGap, rowGap: layout.rowGap }}>
-        {pages.map((page) => {
-          const mapped = DOCTOR_INFO_MAP[page.counter.id_num] || { badge: "MD", room: "TBA" };
-          // Round robin: the doctor's own room, with the serving card's general-doctor badge.
-          const info = shared ? { badge: "ALL", room: "Any doctor" } : roundRobin ? { ...mapped, badge: "MD" } : mapped;
-          return (
-            <section key={page.counter.id} className="display-card queue-waiting-card shadow-2xl" style={{ height: page.layout.cardHeight, ...(shared ? { gridColumn: "1 / -1" } : {}) }} aria-label={`${doctorDisplayLabel(displayData, page.counter.id_num)} waiting queue`}>
-              <div className="queue-waiting-card-header" style={{ height: page.layout.headerHeight }}>
-                <h3 className="text-lg font-bold text-white truncate min-w-0" title={doctorDisplayLabel(displayData, page.counter.id_num)}>{doctorDisplayLabel(displayData, page.counter.id_num)}</h3>
-                <div className="flex items-center gap-2">
-                  <span className="bg-[var(--brand-primary)] text-white text-[10px] font-black px-2 py-0.5 rounded shadow-sm">{info.badge}</span>
-                  <span className="text-[10px] text-white/60 font-black uppercase">{info.room}</span>
-                </div>
-              </div>
-              <div className="queue-waiting-table-wrap">
-                <p className="queue-waiting-label">Waiting Queue</p>
-                <table aria-label={`${doctorDisplayLabel(displayData, page.counter.id_num)} waiting numbers`}>
-                  <thead><tr><th scope="col">Position</th><th scope="col">Queue Number</th><th scope="col">Status</th></tr></thead>
-                  <tbody>
-                    {page.rows.map((row, index) => (
-                      <tr key={row.id}><td>{page.start + index + 1}</td><td className="queue-waiting-number">{row.queue_number}</td><td className="queue-waiting-status">Waiting</td></tr>
-                    ))}
-                  </tbody>
-                </table>
-                {page.total === 0 ? <p className="queue-waiting-empty">No Waiting Queue</p> : null}
-              </div>
-              <div className="queue-waiting-card-footer" style={{ height: page.layout.footerHeight }}>
-                <span>{page.total ? `${page.start + 1}\u2013${page.start + page.count} of ${page.total}` : "0 waiting"}</span>
-                {page.total > page.layout.pageSize ? <span>Continues automatically</span> : null}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-      <style jsx>{`
-        .queue-waiting-view { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
-        .queue-waiting-grid { display: grid; height: 100%; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-        .queue-waiting-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--display-border); }
-        .queue-waiting-card-header { height: 64px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 1rem 1.25rem; background: var(--display-card-header); border-bottom: 1px solid var(--display-border); }
-        h3 { margin: 0; }
-        .queue-waiting-table-wrap { flex: 1; min-height: 0; overflow: hidden; background: var(--display-inner-bg); }
-        .queue-waiting-label { height: 48px; display: flex; align-items: center; justify-content: center; margin: 0; color: rgba(255,255,255,0.6); font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.3em; }
-        table { width: 100%; border-collapse: collapse; color: white; }
-        th { height: 36px; padding: 0 12px; font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.6); }
-        td { height: 48px; padding: 0 12px; border-top: 1px solid var(--display-border); font-size: 12px; font-weight: 700; }
-        th:first-child, td:first-child { text-align: center; }
-        th:last-child, td:last-child { text-align: right; }
-        .queue-waiting-number { color: var(--brand-gold-bright); font-size: 22px; font-weight: 900; white-space: nowrap; }
-        .queue-waiting-status { color: var(--display-positive); font-size: 10px; }
-        .queue-waiting-empty { margin: 0; padding: 48px 16px; text-align: center; color: rgba(255,255,255,0.6); font-size: 12px; font-weight: 700; }
-        .queue-waiting-notice { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0 1.25rem; overflow: hidden; background: var(--display-card-header); border: 1px solid var(--display-border); border-radius: 12px; color: white; }
-        .queue-waiting-notice-label { flex-shrink: 0; color: rgba(255,255,255,0.6); font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; }
-        .queue-waiting-notice-count { flex-shrink: 0; padding: 2px 8px; border-radius: 999px; background: var(--brand-primary); font-size: 11px; font-weight: 900; }
-        .queue-waiting-notice-numbers { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--brand-gold-bright); font-size: 16px; font-weight: 900; }
-        .queue-waiting-card-footer { height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 1.25rem; background: var(--display-card-header); border-top: 1px solid var(--display-border); color: rgba(255,255,255,0.6); font-size: 10px; font-weight: 700; }
-        @media (max-width: 1023px) { .queue-waiting-grid { grid-template-columns: 1fr; } }
-        @media (max-width: 380px) { th, td { padding-left: 8px; padding-right: 8px; } .queue-waiting-number { font-size: 18px; } }
-      `}</style>
-    </section>
   );
 }

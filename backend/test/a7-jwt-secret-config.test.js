@@ -144,7 +144,7 @@ test("Superadmin, Doctors 1–3 and Frontdesk log in and receive tokens signed o
   for (const [id, expected] of Object.entries(ACCOUNTS)) {
     const response = await login(id);
     assert.equal(response.status, 200, `${id}: ${JSON.stringify(response.body)}`);
-    assert.deepEqual(response.body.user, { id_num: id, ...expected });
+    assert.deepEqual(response.body.user, { id_num: id, ...expected, must_change_password: false });
     const { header, payload } = jwt.decode(response.body.token, { complete: true });
     assert.equal(header.alg, "HS256");
     const claims = jwt.verify(response.body.token, config.jwtSecret, { algorithms: ["HS256"] });

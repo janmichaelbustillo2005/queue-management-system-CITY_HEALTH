@@ -22,6 +22,18 @@ async function authenticateToken(req, res, next) {
     return res.status(error.statusCode || 503).json({ success: false, message: error.message });
   }
   req.user = user;
+  if (user.must_change_password === true) {
+    const allowed = (req.method === "GET" && req.path === "/auth/status") ||
+      (req.method === "POST" && ["/account/recovery-email/request", "/account/recovery-email/verify", "/account/recovery-email/resend"].includes(req.path)) ||
+      (req.method === "POST" && ["/auth/logout", "/auth/password/complete"].includes(req.path));
+    if (!allowed) {
+      return res.status(403).json({
+        success: false,
+        code: "PASSWORD_CHANGE_REQUIRED",
+        message: "Change your temporary password before continuing."
+      });
+    }
+  }
   return next();
 }
 
@@ -34,4 +46,12 @@ function authorizeRole(roles) {
   };
 }
 
-module.exports = { authenticateToken, authorizeRole };
+function optionalAuthToken(req, _res, next) {
+  const token = typeof req.headers.authorization === "string" && req.headers.authorization.match(/^Bearer ([^\s]+)$/i)?.[1];
+  if (!token) return next();
+  try { req.recoveryToken = jwt.verify(token, env.jwtSecret, { algorithms: ["HS256"], audience: "qms-password-reset", issuer: "qms-password-recovery" }); }
+  catch (_error) { req.recoveryToken = null; }
+  return next();
+}
+
+module.exports = { authenticateToken, authorizeRole, optionalAuthToken };

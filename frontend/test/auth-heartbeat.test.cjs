@@ -16,7 +16,7 @@ before(async () => {
   startAuthHeartbeat = module.exports.startAuthHeartbeat;
 });
 
-function harness(request = async () => ({ success: true })) {
+function harness(request = async () => ({ success: true }), canHeartbeat = () => true) {
   let token = "doctor-session-one";
   const calls = [], intervals = new Map(), timeouts = new Map(), listeners = new Map();
   const target = {
@@ -27,6 +27,7 @@ function harness(request = async () => ({ success: true })) {
   const heartbeat = startAuthHeartbeat({
     request: async (route, options) => { calls.push({ route, options }); return request(route, options); },
     storage: { getItem: () => token }, eventTarget: target, visibilityTarget: target,
+    canHeartbeat,
     timers: {
       setInterval(callback, ms) { intervals.set(1, { callback, ms }); return 1; },
       clearInterval(id) { intervals.delete(id); },
@@ -107,4 +108,11 @@ test("a stalled heartbeat is aborted after ten seconds and reconnect can retry t
   h.heartbeat.stop();
   await retry;
   assert.equal(h.calls[1].options.signal.aborted, true);
+});
+
+test("a temporary-password session does not send heartbeat requests while access is restricted", async () => {
+  const h = harness(undefined, () => false);
+  await h.heartbeat.pulse();
+  await h.intervals.get(1).callback();
+  assert.equal(h.calls.length, 0);
 });

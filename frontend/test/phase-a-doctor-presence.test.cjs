@@ -101,6 +101,7 @@ async function harness(options = {}) {
       if (name === "../components/SettingsModal") return { __esModule: true, default: () => {}, defaultQueueSettings: settings };
       if (name === "../components/StaffArchives") return { StaffArchivesModal: () => null, StaffConfirmDialog: () => null };
       if (name === "../components/StaffProfileDialog") return { StaffProfileDialog: () => null };
+      if (name === "../components/StaffPasswordResetDialog") return { StaffPasswordResetDialog: () => null };
       if (name === "../components/ResidencySearch") return function ResidencySearch() { return null; };
       if (name === "../lib/doctorPresence") return helpers;
       if (name === "../lib/queueSettings") return {

@@ -64,6 +64,7 @@ function harness() {
   }
   load("routes/index.js", {
     express: { Router: () => router }, jsonwebtoken: jwt, "node:crypto": crypto,
+    "bcryptjs": require("bcryptjs"), "../middleware/rateLimit": { passwordVerificationLimiter: (_req, _res, next) => next() },
     "../config/env": { jwtSecret: secret }, "../middleware/auth": auth,
     "../lib/businessDay": require("../src/lib/businessDay"), "../lib/wpsPriority": require("../src/lib/wpsPriority"), "../lib/confirmationGate": require("../src/lib/confirmationGate"), "../lib/residency": require("../src/lib/residency"),
     "../services/presenceService": presence,

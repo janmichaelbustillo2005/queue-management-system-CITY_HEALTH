@@ -157,7 +157,7 @@ export default function SiteFrame({
             {/* Page-specific header controls beside the account menu (a doctor's queue notifications). */}
             {headerTools}
             {account ? (
-              <AccountMenu account={account} onProfile={openProfile} onLogout={logout} />
+              <AccountMenu account={account} onProfile={openProfile} onChangePassword={() => router.push("/change-password")} onLogout={logout} />
             ) : null}
           </div>
         </header>

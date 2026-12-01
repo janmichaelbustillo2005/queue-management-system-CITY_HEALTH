@@ -66,6 +66,7 @@ function createPgBackendHarness(pool, { onRequest, clockOffsetMs = 0, doctorDisp
   const presence = load("services/presenceService.js", { "../lib/supabase": supabase }, DateImpl);
   const queue = load("services/queueService.js", {
     "../lib/supabase": supabase, "../config/env": env, bcryptjs: bcrypt,
+    "../lib/passwordPolicy": require("../../src/lib/passwordPolicy"),
     "../lib/businessDay": require("../../src/lib/businessDay"), "../lib/wpsPriority": require("../../src/lib/wpsPriority"), "../lib/confirmationGate": require("../../src/lib/confirmationGate"), "../lib/residency": require("../../src/lib/residency"), "node:crypto": crypto,
     "./notificationService": {
       sendQueueCreatedNotification: (...args) => sms.push({ type: "created", args }),
@@ -81,7 +82,11 @@ function createPgBackendHarness(pool, { onRequest, clockOffsetMs = 0, doctorDisp
     router[method] = (route, ...chain) => handlers.set(`${method.toUpperCase()} ${route}`, chain);
   }
   load("routes/index.js", {
+    "../services/doctorAnalyticsService": require("../../src/services/doctorAnalyticsService").createDoctorAnalyticsService({
+      db: supabase, helpers: queue, now: () => new DateImpl()
+    }),
     express: { Router: () => router }, jsonwebtoken: jwt, "node:crypto": crypto, "../config/env": env,
+    "bcryptjs": require("bcryptjs"), "../middleware/rateLimit": { passwordVerificationLimiter: (_req, _res, next) => next() },
     "../lib/businessDay": require("../../src/lib/businessDay"), "../lib/wpsPriority": require("../../src/lib/wpsPriority"), "../lib/confirmationGate": require("../../src/lib/confirmationGate"), "../lib/residency": require("../../src/lib/residency"), "../middleware/auth": auth,
     "../services/presenceService": presence, "../services/queueService": queue, "../services/addressSearchService": require("../../src/services/addressSearchService"), "../services/settingsService": settings
   }, DateImpl);

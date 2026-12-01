@@ -28,7 +28,9 @@ export default function Login() {
   useEffect(() => {
     setMounted(true);
     if (!authLoading && user) {
-      if (user.role === "superadmin") {
+      if (user.must_change_password) {
+        router.replace("/change-password");
+      } else if (user.role === "superadmin") {
         router.push("/");
       } else {
         if (user.id_num === "admin1") router.push("/admin1");
@@ -183,6 +185,9 @@ export default function Login() {
                       >
                         <i className={showPassword ? "fas fa-eye-slash" : "fas fa-eye"} aria-hidden="true" />
                       </button>
+                    </div>
+                    <div className="text-right -mt-3">
+                      <a href="/forgot-password" className={styles.forgotPassword}>Forgot Password?</a>
                     </div>
                   </div>
 

@@ -65,6 +65,16 @@ export async function request(path, options = {}) {
       const errorMsg = data?.message || data?.error || `Request failed with status ${response.status}`;
       const invalidSession = response.status === 401 ||
         (response.status === 403 && errorMsg === "Invalid or expired token");
+      if (token && data?.code === "PASSWORD_CHANGE_REQUIRED" &&
+          localStorage.getItem("city_health_token") === token) {
+        try {
+          const savedUser = JSON.parse(localStorage.getItem("city_health_user") || "null");
+          if (savedUser && typeof savedUser === "object") {
+            localStorage.setItem("city_health_user", JSON.stringify({ ...savedUser, must_change_password: true }));
+            window.dispatchEvent(new Event(AUTH_SESSION_CHANGED_EVENT));
+          }
+        } catch (_error) { /* server still denies protected access */ }
+      }
       // Do not let an older request sign out a newly logged-in account. A
       // permission denial for a valid account must also keep its session.
       if (token && path !== "/auth/login" && invalidSession &&

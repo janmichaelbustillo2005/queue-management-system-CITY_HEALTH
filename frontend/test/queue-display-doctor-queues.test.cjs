@@ -1,6 +1,5 @@
-// Live Queue Display, RR1 round robin: one waiting queue per doctor, built from the doctor stored on
-// each waiting visit (counter_id) in GET /display's priority order. Renders the real page and its
-// waiting view with an injected /display snapshot: no browser, network, voice service or backend.
+// The permanent Now Serving board preserves each doctor's Next/count in API priority order.
+// Synthetic snapshots only: no browser, network, voice service or backend access.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -67,10 +66,9 @@ async function renderPage(display) {
     }
   });
   const page = module.exports.default();
-  // The waiting view is a child component; render it with the props the page gave it.
-  const viewNode = nodes(page, (node) => typeof node.type === "function" && node.type.name === "WaitingQueueView")[0];
-  assert.ok(viewNode, "the page must mount its waiting view");
-  return { page, view: viewNode.type({ ...viewNode.props, visible: true, visit: 1 }) };
+  assert.equal(nodes(page, node => node.type === "table").length, 0);
+  assert.equal(nodes(page, node => typeof node.type === "function" && node.type.name === "WaitingQueueView").length, 0);
+  return { page };
 }
 
 function nodes(tree, predicate, found = []) {
@@ -100,33 +98,22 @@ function servingFooters(page) {
   }));
 }
 
-// { "Doctor 1": [[position, queue number, status], ...] } from the waiting cards.
-function waitingTables(view) {
-  const sections = nodes(view, (node) => hasClass(node, "queue-waiting-card"));
-  return Object.fromEntries(sections.map((section) => {
-    const label = section.props["aria-label"].replace(/ waiting queue$/, "");
-    const tbody = nodes(section, (node) => node.type === "tbody")[0];
-    const rows = nodes(tbody, (node) => node.type === "tr").map((row) => nodes(row, (node) => node.type === "td").map(text));
-    return [label, rows];
-  }));
-}
-
-test("round robin: each doctor's waiting card lists only its assigned visits, positioned within its own queue", async () => {
+test("all three panels permanently show Now Serving, Next and a numerical Waiting count without a list", async () => {
   // GET /display order is the backend's WPS/WPS-A order across all doctors.
   const display = roundRobin({ waiting_queue: [
     waiting(106, "GP-106", "Doctor 1"), waiting(107, "FP-107", "Doctor 2", { service_type: "family_planning" }),
     waiting(108, "GP-108", "Doctor 3"), waiting(109, "GP-109", "Doctor 1"), waiting(110, "GP-110", "Doctor 2")
   ] });
-  const { view } = await renderPage(display);
-  assert.deepEqual(waitingTables(view), {
-    "Doctor 1": [["1", "GP-106", "Waiting"], ["2", "GP-109", "Waiting"]],
-    "Doctor 2": [["1", "FP-107", "Waiting"], ["2", "GP-110", "Waiting"]],
-    "Doctor 3": [["1", "GP-108", "Waiting"]]
+  const { page } = await renderPage(display);
+  const cards = nodes(page, node => hasClass(node, "queue-serving-card"));
+  assert.equal(cards.length, 3);
+  cards.forEach(card => {
+    assert.equal(text(nodes(card, node => hasClass(node, "queue-serving-label"))[0]), "NOW SERVING");
+    assert.equal(nodes(card, node => hasClass(node, "queue-now-number")).length, 1, "retain the existing ticket wrapper");
+    assert.equal(nodes(card, node => hasClass(node, "queue-serving-card-footer")).length, 1);
+    assert.equal(nodes(card, node => node.props?.hidden || node.props?.["aria-hidden"] === true).length, 0);
   });
-  assert.equal(nodes(view, (node) => node.props?.["aria-label"] === "Next Available Doctor waiting queue").length, 0,
-    "round robin no longer shows one shared Next Available Doctor list");
-  const rooms = nodes(view, (node) => hasClass(node, "queue-waiting-card-header")).map(text);
-  assert.deepEqual(rooms, ["Doctor 1MDRoom 1", "Doctor 2MDRoom 2", "Doctor 3MDRoom 3"]);
+  assert.doesNotMatch(text(page), /GP-109|GP-110|WAITING QUEUE|No Waiting Queue/);
 });
 
 test("round robin: each serving panel's NEXT and WAITING are its own doctor's, never the shared head", async () => {
@@ -142,12 +129,9 @@ test("round robin: each serving panel's NEXT and WAITING are its own doctor's, n
   });
 });
 
-test("round robin: a doctor with no waiting visits shows an empty queue, TBA and 0", async () => {
-  const { page, view } = await renderPage(roundRobin({ waiting_queue: [waiting(1, "GP-001", "Doctor 2")] }));
-  const tables = waitingTables(view);
-  assert.deepEqual(tables["Doctor 1"], []);
-  assert.deepEqual(tables["Doctor 3"], []);
-  assert.equal(nodes(view, (node) => node.type === "p" && node.props.children === "No Waiting Queue").length, 2);
+test("round robin: a doctor with no waiting visits retains TBA and 0 without a list empty state", async () => {
+  const { page } = await renderPage(roundRobin({ waiting_queue: [waiting(1, "GP-001", "Doctor 2")] }));
+  assert.doesNotMatch(text(page), /No Waiting Queue/);
   assert.deepEqual(servingFooters(page)["Doctor 1"], { next: "TBA", waiting: 0 });
   assert.deepEqual(servingFooters(page)["Doctor 2"], { next: "GP-001", waiting: 1 });
 });
@@ -165,11 +149,7 @@ test("round robin: a visit appears once; serving, finished, duplicate and unknow
       waiting(9, "GP-009", " Doctor 3 ")                        // stored with stray spaces
     ]
   });
-  const { page, view } = await renderPage(display);
-  const tables = waitingTables(view);
-  const shown = Object.values(tables).flat().map((row) => row[1]);
-  assert.deepEqual(shown, ["GP-001", "GP-009"]);
-  assert.equal(new Set(shown).size, shown.length, "no visit may appear in two doctor queues");
+  const { page } = await renderPage(display);
   assert.deepEqual(servingFooters(page), {
     "Doctor 1": { next: "GP-001", waiting: 1 }, "Doctor 2": { next: "TBA", waiting: 0 }, "Doctor 3": { next: "GP-009", waiting: 1 }
   });
@@ -182,24 +162,14 @@ test("round robin: counter id, id_num or name all identify the assigned doctor (
     { "Doctor 1": "GP-003", "Doctor 2": "GP-001", "Doctor 3": "GP-002" });
 });
 
-test("round robin: visits not yet assigned to a doctor are listed apart, in no doctor's queue", async () => {
+test("round robin: unassigned visits stay out of every doctor's Next and waiting count", async () => {
   const display = roundRobin({ waiting_queue: [
     waiting(1, "GP-001", null), waiting(2, "GP-002", "Doctor 1"), waiting(3, "GP-003", ""), waiting(4, "GP-004", "  ")
   ] });
-  const { page, view } = await renderPage(display);
-  const notice = nodes(view, (node) => hasClass(node, "queue-waiting-notice"))[0];
-  assert.ok(notice, "unassigned visits must stay visible on the board");
-  assert.equal(text(nodes(notice, (node) => hasClass(node, "queue-waiting-notice-count"))[0]), "3");
-  assert.equal(text(nodes(notice, (node) => hasClass(node, "queue-waiting-notice-numbers"))[0]), "GP-001  ·  GP-003  ·  GP-004");
-  assert.deepEqual(waitingTables(view), { "Doctor 1": [["1", "GP-002", "Waiting"]], "Doctor 2": [], "Doctor 3": [] });
+  const { page } = await renderPage(display);
+  assert.deepEqual(servingFooters(page)["Doctor 1"], { next: "GP-002", waiting: 1 });
   assert.deepEqual(servingFooters(page)["Doctor 2"], { next: "TBA", waiting: 0 });
-  // The cards give up the strip's height so the view still fits the measured serving grid.
-  const heights = nodes(view, (node) => hasClass(node, "queue-waiting-card")).map((card) => card.props.style.height);
-  assert.deepEqual(heights, [408 - 44 - 12, 408 - 44 - 12, 408 - 44 - 12]);
-
-  const { view: allAssigned } = await renderPage(roundRobin({ waiting_queue: [waiting(2, "GP-002", "Doctor 1")] }));
-  assert.equal(nodes(allAssigned, (node) => hasClass(node, "queue-waiting-notice")).length, 0, "no strip when every visit has a doctor");
-  assert.deepEqual(nodes(allAssigned, (node) => hasClass(node, "queue-waiting-card")).map((card) => card.props.style.height), [408, 408, 408]);
+  assert.doesNotMatch(text(page), /GP-001|GP-003|GP-004/);
 });
 
 test("round robin: a reassignment moves the visit between doctor queues on the next poll, without duplication", async () => {
@@ -212,7 +182,6 @@ test("round robin: a reassignment moves the visit between doctor queues on the n
   assert.deepEqual(servingFooters(moved.page), {
     "Doctor 1": { next: "GP-002", waiting: 1 }, "Doctor 2": { next: "TBA", waiting: 0 }, "Doctor 3": { next: "GP-001", waiting: 1 }
   });
-  assert.deepEqual(waitingTables(moved.view), { "Doctor 1": [["1", "GP-002", "Waiting"]], "Doctor 2": [], "Doctor 3": [["1", "GP-001", "Waiting"]] });
 });
 
 test("round robin: a Call moves the visit to Now Serving and recalculates only that doctor's NEXT", async () => {
@@ -229,34 +198,181 @@ test("round robin: a Call moves the visit to Now Serving and recalculates only t
   });
 });
 
-test("D1 shared (without round robin) keeps its single Next Available Doctor list and shared panel counts", async () => {
+test("D1 shared (without round robin) retains its existing Next and counts without rendering a shared list", async () => {
   const display = { dispatch_mode: "shared", counters: COUNTERS, all_serving: [],
     waiting_queue: [waiting(1, "GP-001", null), waiting(2, "GP-002", null)] };
-  const { page, view } = await renderPage(display);
-  const cards = nodes(view, (node) => hasClass(node, "queue-waiting-card"));
-  assert.deepEqual(cards.map((card) => card.props["aria-label"]), ["Next Available Doctor waiting queue"]);
-  assert.equal(nodes(view, (node) => hasClass(node, "queue-waiting-notice")).length, 0);
+  const { page } = await renderPage(display);
   for (const footer of Object.values(servingFooters(page))) assert.deepEqual(footer, { next: "GP-001", waiting: 2 });
 });
 
-test("service dispatch keeps its service-routed waiting cards and panel counts", async () => {
+test("service dispatch retains its service-routed Next and panel counts", async () => {
   const display = { dispatch_mode: "service", counters: COUNTERS, all_serving: [], waiting_queue: [
     waiting(1, "GP-001", null), waiting(2, "OB-002", null, { service_type: "prenatal" }), waiting(3, "FP-003", null, { service_type: "family_planning" })
   ] };
-  const { page, view } = await renderPage(display);
-  assert.deepEqual(waitingTables(view), {
-    "Doctor 1": [["1", "GP-001", "Waiting"]], "Doctor 2": [["1", "OB-002", "Waiting"]], "Doctor 3": [["1", "FP-003", "Waiting"]]
-  });
+  const { page } = await renderPage(display);
   assert.deepEqual(servingFooters(page), {
     "Doctor 1": { next: "GP-001", waiting: 1 }, "Doctor 2": { next: "OB-002", waiting: 1 }, "Doctor 3": { next: "FP-003", waiting: 1 }
   });
 });
 
-test("the waiting board reads only public display fields (no patient names or identifiers)", () => {
+test("the retained assignment grouping reads only public display fields", () => {
   // counter.id_num is the doctor label ("Doctor 1"); a visit row's id_num may hold a patient's name.
-  const section = source.slice(source.indexOf("function groupAssignedWaitingQueues("), source.indexOf("const WAITING_NOTICE_HEIGHT"));
+  const section = source.slice(source.indexOf("function groupAssignedWaitingQueues("), source.indexOf("let runtimeQueueSettings"));
   assert.doesNotMatch(section, /\brow\.(?:id_num|patient_name|full_name|mobile_number|birthdate)\b/);
-  const notice = source.slice(source.indexOf('className="queue-waiting-notice"'), source.indexOf('<div className="queue-waiting-grid"'));
-  assert.match(notice, /row\.queue_number/);
-  assert.doesNotMatch(notice, /id_num|patient_name|full_name/);
+});
+
+test("doctor labels, rooms, serving tickets, status and existing ticket typography remain intact", async () => {
+  const { page } = await renderPage(roundRobin({
+    doctor_display_names: { "Doctor 2": "Dr. Maria Santos" },
+    all_serving: COUNTERS.slice(0, 2).map((counter, index) => ({
+      id: index + 1, queue_number: `GP-00${index + 1}`, counter_id: counter.id,
+      counter_name: counter.id_num, status: "serving", service_type: "consultation"
+    }))
+  }));
+  const cards = nodes(page, node => hasClass(node, "queue-serving-card"));
+  assert.deepEqual(cards.map(card => text(nodes(card, node => node.type === "h3")[0])),
+    ["Doctor 1", "Dr. Maria Santos", "Doctor 3"]);
+  assert.deepEqual(cards.map(card => text(nodes(card, node => hasClass(node, "queue-serving-number"))[0])),
+    ["GP-001", "GP-002", "—"]);
+  assert.deepEqual(cards.map(card => text(nodes(card, node => hasClass(node, "queue-serving-status"))[0])),
+    ["Serving", "Serving", "Available"]);
+  cards.forEach((card, index) => {
+    assert.match(text(nodes(card, node => hasClass(node, "queue-serving-card-header"))[0]), new RegExp(`Room ${index + 1}`));
+    const box = nodes(card, node => hasClass(node, "queue-serving-number"))[0];
+    assert.equal(box.props.className, "queue-serving-number relative w-full bg-[var(--display-card-header)] rounded-2xl py-8 mb-6 border border-[var(--display-border)] flex items-center justify-center min-h-[140px] shadow-inner");
+    const wrapper = nodes(box, node => hasClass(node, "queue-now-number"))[0];
+    assert.equal(wrapper.props.children.props.className, index < 2
+      ? "text-5xl md:text-7xl font-black queue-number text-[var(--brand-gold-bright)] tracking-tighter"
+      : "text-5xl md:text-7xl font-black text-white/5 tracking-widest");
+  });
+  assert.equal(nodes(page, node => node.type === "footer").length, 1);
+  assert.match(text(cards[2]), /No patient being served/);
+});
+
+test("a long waiting queue retains its complete count and priority head without exposing its tail", async () => {
+  const display = roundRobin({ waiting_queue: Array.from({ length: 101 }, (_, i) => waiting(i + 1, `GP-${100 + i}`, "Doctor 2")) });
+  const before = JSON.stringify(display);
+  const { page } = await renderPage(display);
+  assert.deepEqual(servingFooters(page)["Doctor 2"], { next: "GP-100", waiting: 101 });
+  assert.doesNotMatch(text(page), /GP-101|GP-200/);
+  assert.equal(JSON.stringify(display), before, "displaying the queue must not mutate patient records");
+});
+
+// Run the actual page effects with synthetic queue/voice responses and a fake clock.
+async function mountPage(initialDisplay) {
+  const code = await compilePage();
+  let now = Date.parse("2026-12-01T00:00:00Z"), cursor = 0, mounted = false, timerId = 0, snapshot = initialDisplay;
+  const hooks = [], effects = [], cleanups = [], timers = new Map(), speech = [], requests = [], errors = [];
+  class ClockDate extends Date {
+    constructor(...args) { super(...(args.length ? args : [now])); }
+    static now() { return now; }
+  }
+  const schedule = (callback, ms, recurring) => {
+    const id = ++timerId;
+    timers.set(id, { callback, ms, recurring, at: now + ms });
+    return id;
+  };
+  const react = {
+    useState(initial) {
+      const index = cursor++;
+      if (!(index in hooks)) hooks[index] = initial;
+      return [hooks[index], value => { hooks[index] = typeof value === "function" ? value(hooks[index]) : value; }];
+    },
+    useRef(initial) {
+      const index = cursor++;
+      if (!(index in hooks)) hooks[index] = { current: initial };
+      return hooks[index];
+    },
+    useEffect(effect) { if (!mounted) effects.push(effect); }
+  };
+  const jsx = (type, props) => ({ type, props: props || {} });
+  const module = { exports: {} };
+  const settings = { voiceAnnouncements: true, soundNotifications: true, announceDoctorRoom: true, announceGapSeconds: 0 };
+  vm.runInNewContext(code, {
+    module, exports: module.exports, Date: ClockDate, AbortController,
+    process: { env: { NEXT_PUBLIC_TTS_DEBUG: "0" } },
+    console: { info() {}, error(...args) { errors.push(args); } },
+    setInterval: (callback, ms) => schedule(callback, ms, true), clearInterval: id => timers.delete(id),
+    setTimeout: (callback, ms) => schedule(callback, ms, false), clearTimeout: id => timers.delete(id),
+    async fetch(url, options = {}) {
+      assert.match(url, /^http:\/\/127\.0\.0\.1:8765\/(?:health|speak)/);
+      if (url.endsWith("/speak")) speech.push(JSON.parse(options.body));
+      return { ok: true, json: async () => ({ engine: "pyttsx3", ready: true, success: true }) };
+    },
+    require(name) {
+      if (name === "react") return react;
+      if (name === "react/jsx-runtime") return { jsx, jsxs: jsx };
+      if (name === "../lib/api") return { async request(route) { assert.equal(route, "/display"); requests.push(route); return snapshot; } };
+      if (name === "../components/SettingsModal") return { defaultQueueSettings: settings };
+      if (name === "../lib/queueSettings") return { mergeQueueSettings: raw => ({ ...settings, ...raw }), persistLocalQueueSettings() {} };
+      if (name === "../lib/announcementRecovery") return { readAnnouncementRecovery: (_storage, time) => time, writeAnnouncementRecovery() {}, clearAnnouncementRecovery() {} };
+      if (name === "../components/SystemLogo") return { default: function SystemLogo() {} };
+      if (isServicesModule(name)) return loadServices();
+      throw new Error(`Unexpected dependency: ${name}`);
+    }
+  });
+  const render = () => { cursor = 0; return module.exports.default(); };
+  const settle = async () => { for (let i = 0; i < 30; i++) await Promise.resolve(); };
+  render(); mounted = true;
+  effects.forEach(effect => { const cleanup = effect(); if (cleanup) cleanups.push(cleanup); });
+  await settle();
+  return {
+    render, speech, requests, errors,
+    get now() { return now; },
+    get intervals() { return [...timers.values()].filter(timer => timer.recurring).map(timer => timer.ms).sort((a, b) => a - b); },
+    setDisplay(data) { snapshot = data; },
+    async advance(ms) {
+      const end = now + ms;
+      for (;;) {
+        const due = [...timers.entries()].filter(([, timer]) => timer.at <= end).sort((a, b) => a[1].at - b[1].at)[0];
+        if (!due) break;
+        const [id, timer] = due;
+        now = timer.at;
+        if (timer.recurring) timer.at += timer.ms;
+        else timers.delete(id);
+        timer.callback(); await settle();
+      }
+      now = end;
+    },
+    unmount() { cleanups.forEach(cleanup => cleanup()); assert.equal(timers.size, 0); }
+  };
+}
+
+test("Now Serving stays visible beyond former flip cycles while polling, speech and clock continue", async t => {
+  const initial = roundRobin({ waiting_queue: [waiting(1, "GP-001", "Doctor 1"), waiting(2, "GP-002", "Doctor 2"), waiting(3, "GP-003", "Doctor 2")], voice_announcements: [] });
+  const h = await mountPage(initial);
+  t.after(() => h.unmount());
+  assert.deepEqual(h.intervals, [1000, 1500, 5000], "retain the clock, queue polling and voice health timers only");
+  const fixedPage = () => {
+    const page = h.render();
+    assert.equal(nodes(page, node => node.type === "table").length, 0);
+    assert.equal(nodes(page, node => node.props?.hidden || node.props?.["aria-hidden"] === true).length, 0);
+    assert.deepEqual(nodes(page, node => hasClass(node, "queue-serving-label")).map(text), ["NOW SERVING", "NOW SERVING", "NOW SERVING"]);
+    assert.doesNotMatch(nodes(page, node => node.type === "button").map(text).join(" "), /flip|waiting/i);
+    return page;
+  };
+  const beforeClock = text(nodes(fixedPage(), node => node.type === "header")[0]);
+  for (let i = 0; i < 3; i++) { await h.advance(10200); fixedPage(); }
+  assert.equal(h.requests.length, 21);
+  assert.notEqual(text(nodes(fixedPage(), node => node.type === "header")[0]), beforeClock, "the digital clock keeps ticking");
+  const accepted = {
+    id: 2, queue_number: "GP-002", status: "serving", service_type: "consultation", counter_id: 2, counter_name: "Doctor 2",
+    called_at: new Date(h.now + 1).toISOString(), accepted_at: new Date(h.now + 1).toISOString(), announcement_key: "permanent-serving-accept"
+  };
+  h.setDisplay(roundRobin({ all_serving: [accepted], waiting_queue: [initial.waiting_queue[0], initial.waiting_queue[2]], voice_announcements: [accepted] }));
+  await h.advance(1500);
+  const page = fixedPage();
+  assert.deepEqual(servingFooters(page), {
+    "Doctor 1": { next: "GP-001", waiting: 1 }, "Doctor 2": { next: "GP-003", waiting: 1 }, "Doctor 3": { next: "TBA", waiting: 0 }
+  });
+  const doctor2 = nodes(page, node => hasClass(node, "queue-serving-card"))[1];
+  assert.equal(text(nodes(doctor2, node => hasClass(node, "queue-serving-number"))[0]), "GP-002");
+  assert.equal(text(nodes(doctor2, node => hasClass(node, "queue-serving-status"))[0]), "Serving");
+  assert.equal(h.speech.length, 1);
+  assert.equal(h.speech[0].key, "permanent-serving-accept");
+  assert.equal(h.speech[0].play_chime, true);
+  assert.match(h.speech[0].text, /G P 0 0 2.*Doctor 2, Room 2/);
+  await h.advance(10500); fixedPage();
+  assert.equal(h.speech.length, 1, "polls must not repeat the announcement");
+  assert.deepEqual(h.errors, []);
 });

@@ -14,7 +14,11 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const heartbeat = startAuthHeartbeat({
-      request, storage: localStorage, eventTarget: window, visibilityTarget: document, timers: window
+      request, storage: localStorage, eventTarget: window, visibilityTarget: document, timers: window,
+      canHeartbeat: () => {
+        try { return JSON.parse(localStorage.getItem("city_health_user") || "null")?.must_change_password !== true; }
+        catch (_error) { return false; }
+      }
     });
     let synchronizedToken;
     function synchronizeSession() {
@@ -81,7 +85,10 @@ export function AuthProvider({ children }) {
         localStorage.setItem("city_health_user", JSON.stringify(response.user));
         setUser(response.user);
         window.dispatchEvent(new Event(AUTH_SESSION_CHANGED_EVENT));
-        
+        if (response.user.must_change_password) {
+          router.push("/change-password");
+          return { success: true, must_change_password: true };
+        }
         if (response.user.role === "superadmin") {
           router.push("/");
         } else {
@@ -134,6 +141,30 @@ export function AuthProvider({ children }) {
   };
 
   const value = { user, login, logout, loading, logoutError };
+
+  useEffect(() => {
+    if (!user || loading || user.must_change_password || router.pathname === "/change-password") return;
+    const token = typeof window !== "undefined" ? localStorage.getItem("city_health_token") : null;
+    if (!token) return;
+    let cancelled = false;
+    request("/auth/status", { cache: "no-store" }).then((response) => {
+      if (cancelled || !response?.success) return;
+      const currentToken = localStorage.getItem("city_health_token");
+      if (currentToken !== token) return;
+      if (response.must_change_password) {
+        localStorage.setItem("city_health_user", JSON.stringify(response.user));
+        setUser(response.user);
+        router.replace("/change-password");
+      }
+    });
+    return () => { cancelled = true; };
+  }, [user, loading, router]);
+
+  useEffect(() => {
+    if (!loading && user?.must_change_password && router.pathname !== "/change-password") {
+      router.replace("/change-password");
+    }
+  }, [user, loading, router]);
 
   return (
     <AuthContext.Provider value={value}>

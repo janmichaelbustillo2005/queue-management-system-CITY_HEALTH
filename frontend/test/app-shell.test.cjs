@@ -145,7 +145,7 @@ test("each role sees one organized menu of its own sections", () => {
   ]);
   for (const id of ["admin1", "admin2", "admin3"]) {
     assert.deepEqual(plain(menu(accounts[id])), [
-      ["Patient Queue", ["My Patient Queue", "Patient History"]], ["Queue Monitoring", ["Live Queue Display"]]
+      ["Patient Queue", ["My Patient Queue", "Patient History", "Analytics"]], ["Queue Monitoring", ["Live Queue Display"]]
     ], `${id} uses the same structure`);
   }
   assert.deepEqual(plain(menu(null)), [], "guests get no staff navigation");
@@ -211,8 +211,12 @@ test("the highlighted item follows the URL, including Records categories and the
     assert.deepEqual(plain(active(accounts[id], "/patient-history")), ["Patient History"], id);
     assert.deepEqual(plain(active(accounts[id], `/${id}`)), ["My Patient Queue"], id);
     assert.ok(links(accounts[id]).includes("/patient-history"), id);
+    assert.deepEqual(plain(active(accounts[id], "/doctor-analytics")), ["Analytics"], id);
+    assert.ok(links(accounts[id]).includes("/doctor-analytics"), id);
   }
   assert.ok(!links(accounts.frontdesk).includes("/patient-history"));
+  assert.ok(!links(accounts.frontdesk).includes("/doctor-analytics"));
+  assert.ok(!links(accounts.superadmin).includes("/doctor-analytics"));
   assert.ok(!links(accounts.superadmin).includes("/patient-history"));
 });
 
@@ -369,7 +373,7 @@ test("on wide screens the sidebar is docked; the toggle collapses it and the cho
   assert.equal(blocked.render() && blocked.sidebar().props.visible, false);
 });
 
-test("My Profile and Sign Out come only from the header account menu; Sign Out is the existing logout", () => {
+test("My Profile, Change Password and Sign Out come from the header account menu", () => {
   const frame = mountFrame({ user: accounts.admin2 });
   assert.equal(frame.sidebar().props.onProfile, undefined, "the sidebar has no account actions");
   assert.equal(frame.sidebar().props.onLogout, undefined);
@@ -468,13 +472,15 @@ function mountAccountMenu(props = {}) {
   const module = load("components/AccountMenu.js", name => {
     if (name === "react") return runtime.react;
     if (name === "react/jsx-runtime") return { jsx, jsxs: jsx, Fragment: "fragment" };
+    if (name === "../lib/api") return { request: async () => ({ success: true, email: null }) };
     throw new Error(`Unexpected dependency: ${name}`);
   }, { document });
   const { resolveAccount } = navigation();
   const calls = [];
   const menu = {
     listeners, focused, calls,
-    props: { account: resolveAccount(accounts.frontdesk), onProfile: () => calls.push("profile"), onLogout: () => calls.push("logout"), ...props },
+    props: { account: resolveAccount(accounts.frontdesk), onProfile: () => calls.push("profile"),
+      onChangePassword: () => calls.push("change-password"), onLogout: () => calls.push("logout"), ...props },
     render(component = module.default) {
       runtime.reset();
       const tree = component(menu.props);
@@ -492,7 +498,7 @@ function mountAccountMenu(props = {}) {
 }
 
 test("the account menu summarizes the session account and closes on Escape, outside click or a choice", () => {
-  // A stray actions prop is ignored: quick-menu choices are only My Profile and Sign Out.
+    // Profile actions stay separate; the quick menu has self-service password and sign-out choices.
   const menu = mountAccountMenu({ actions: [{ label: "Cancel Account", icon: "fas fa-user-times", onClick: () => menu.calls.push("cancel") }] });
   let tree = menu.render();
   const button = () => nodes(menu.tree, hasClass("app-account-button"))[0];
@@ -504,7 +510,7 @@ test("the account menu summarizes the session account and closes on Escape, outs
   tree = menu.render();
   const panel = nodes(tree, hasClass("app-account-panel"))[0];
   assert.equal(text(nodes(panel, hasClass("app-account-summary"))[0]), "frontdeskFront Desk StaffFront desk");
-  assert.deepEqual(nodes(panel, node => node.type === "button").map(node => text(node)), ["My Profile", "Sign Out"]);
+  assert.deepEqual(nodes(panel, node => node.type === "button").map(node => text(node)), ["My Profile", "Change Password", "Sign Out"]);
 
   menu.listeners.get("keydown")({ key: "Escape" });
   tree = menu.render();
@@ -515,13 +521,13 @@ test("the account menu summarizes the session account and closes on Escape, outs
   menu.listeners.get("mousedown")({ target: {} });
   assert.equal(nodes(menu.render(), hasClass("app-account-panel")).length, 0);
 
-  for (const label of ["My Profile", "Sign Out"]) {
+  for (const label of ["My Profile", "Change Password", "Sign Out"]) {
     button().props.onClick();
     const choice = nodes(menu.render(), node => node.type === "button" && text(node) === label)[0];
     choice.props.onClick();
     assert.equal(nodes(menu.render(), hasClass("app-account-panel")).length, 0, label);
   }
-  assert.deepEqual(menu.calls, ["profile", "logout"]);
+  assert.deepEqual(menu.calls, ["profile", "change-password", "logout"]);
 });
 
 test("the account menu shows each doctor's verified assignment", () => {
@@ -542,17 +548,17 @@ test("Cancel Account sits in My Profile under Account management and opens the p
     actions: [{ label: "Cancel Account", icon: "fas fa-user-times", onClick: () => steps.push("open-confirmation") }]
   });
   const tree = menu.render(menu.module.ProfileDialog);
-  const section = nodes(tree, hasClass("app-profile-manage"))[0];
+  const section = nodes(tree, node => hasClass("app-profile-manage")(node) && text(node).includes("Account management"))[0];
   assert.match(text(section), /^Account management/);
   const action = nodes(section, node => node.type === "button")[0];
   assert.equal(action.props.type, "button");
   action.props.onClick();
   assert.deepEqual(steps, ["close-profile", "open-confirmation"], "nothing is submitted from the profile itself");
   const plainProfile = mountAccountMenu({ account: resolveAccount(accounts.superadmin), onClose() {} });
-  assert.equal(nodes(plainProfile.render(plainProfile.module.ProfileDialog), hasClass("app-profile-manage")).length, 0);
+  assert.equal(nodes(plainProfile.render(plainProfile.module.ProfileDialog), hasClass("app-profile-manage")).length, 1);
 });
 
-test("My Profile is read-only and shows only session fields", () => {
+test("My Profile shows session fields and a recovery email editor for every account role", () => {
   let closed = 0;
   const { resolveAccount } = navigation();
   const menu = mountAccountMenu({ account: resolveAccount({ ...accounts.admin3, token: "secret-jwt", password: "hash" }), onClose: () => closed++ });
@@ -561,11 +567,23 @@ test("My Profile is read-only and shows only session fields", () => {
   assert.equal(dialog.props["aria-modal"], "true");
   assert.deepEqual(nodes(dialog, node => node.type === "dt").map(text), ["Account ID", "Role", "Stored role", "Assignment"]);
   assert.deepEqual(nodes(dialog, node => node.type === "dd").map(text), ["admin3", "Doctor", "admin", "Doctor 3"]);
-  assert.doesNotMatch(text(tree), /secret-jwt|hash|password/i);
-  assert.equal(nodes(dialog, node => ["input", "select", "textarea"].includes(node.type)).length, 0, "nothing editable");
+  assert.doesNotMatch(text(tree), /secret-jwt|hash/i);
+  assert.match(text(tree), /Email Address/);
+  assert.match(text(tree), /No Email Registered/);
+  assert.equal(nodes(dialog, node => node.type === "input").length, 1);
   assert.equal(menu.focused.at(-1), "app-dialog-close", "focus starts on Close");
   menu.listeners.get("keydown")({ key: "Escape" });
   assert.equal(closed, 1);
+});
+
+test("Superadmin, Doctor and Front Desk profiles all render their shared email recovery field", () => {
+  const { resolveAccount } = navigation();
+  for (const user of [accounts.superadmin, accounts.admin1, accounts.frontdesk]) {
+    const menu = mountAccountMenu({ account: resolveAccount(user) });
+    const tree = menu.render(menu.module.ProfileDialog);
+    assert.match(text(tree), /Email Address/, user.id_num);
+    assert.ok(nodes(tree, node => node.type === "input" && node.props.id === "profile-recovery-email").length, user.id_num);
+  }
 });
 
 test("the office identity uses one wording, with the system name only in the sidebar", () => {
@@ -596,7 +614,8 @@ test("Records renders inside the shared shell and keeps its Super Admin guard", 
       if (name === "../components/RecordsFilters") return function RecordsFilters() {};
       if (name === "../components/RecordsTable") return { recordsTable: () => null, recordsPagination: () => null, recordsButtonClass: "" };
       if (name === "../lib/recordsFilters") return { cleanRecordFilters: () => ({}), recordsQuery: () => "page=1&limit=20" };
-      if (name === "../lib/api") return { request: () => new Promise(() => {}) };
+      if (name === "../lib/services") return { SERVICE_FILTER_OPTIONS: [] };
+      if (name === "../lib/api") return { API_BASE_URL: "http://localhost/api", request: () => new Promise(() => {}) };
       throw new Error(`Unexpected dependency: ${name}`);
     }, { setInterval: () => 1, clearInterval() {} });
     runtime.reset();

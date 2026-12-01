@@ -2,6 +2,7 @@ const supabase = require("../lib/supabase");
 const env = require("../config/env");
 const { randomUUID, createHash, timingSafeEqual } = require("node:crypto");
 const bcrypt = require("bcryptjs");
+const { validateNewPassword, BCRYPT_MAX_BYTES, passwordByteLength } = require("../lib/passwordPolicy");
 const { getBusinessDate, getBusinessDayRange, getDateFilterRange } = require("../lib/businessDay");
 const { compareWps, effectivePriority } = require("../lib/wpsPriority");
 const { buildConfirmationGate, findActiveVisit, activeConflictMessage, buildDoctorWaitingSummary } = require("../lib/confirmationGate");
@@ -3429,7 +3430,10 @@ async function passwordMatches(password, stored) {
 }
 
 async function loginUser(id_num, password) {
-  console.log("Login attempt for id_num:", id_num);
+  if (typeof id_num !== "string" || !id_num.trim() || typeof password !== "string" ||
+      passwordByteLength(password) > BCRYPT_MAX_BYTES) {
+    throw new Error("Invalid username or password");
+  }
   
   if (useLocalFallback) {
     const user = localData.users.find(u => u.id_num === id_num);
@@ -3441,12 +3445,13 @@ async function loginUser(id_num, password) {
       throw new Error("Invalid username or password");
     }
     
-    console.log("Password match (local)");
     if (user.archived_at) throw archivedLoginError();
     return {
       id_num: user.id_num,
       role: user.role,
-      doctor_name: user.doctor_name
+      doctor_name: user.doctor_name,
+      must_change_password: Boolean(user.must_change_password),
+      auth_revision: user.auth_revision
     };
   }
   
@@ -3463,7 +3468,6 @@ async function loginUser(id_num, password) {
     }
     
     if (!data) {
-      console.log("User not found for id_num:", id_num);
       // Check if it's the frontdesk user, if not found, add it locally
       if (id_num === "frontdesk" && !supabaseConfigured) {
         console.log("Adding frontdesk user to local fallback");
@@ -3473,11 +3477,7 @@ async function loginUser(id_num, password) {
       throw new Error("Invalid username or password");
     }
 
-    console.log("User data retrieved from DB (excluding password):", { id_num: data.id_num, role: data.role, doctor_name: data.doctor_name });
-
     const isMatch = await passwordMatches(password, data.password);
-
-    console.log("Password comparison result (isMatch):", isMatch);
 
     if (!isMatch) {
       throw new Error("Invalid username or password");
@@ -3493,6 +3493,7 @@ async function loginUser(id_num, password) {
       id_num: data.id_num,
       role: data.role,
       doctor_name: data.doctor_name,
+      must_change_password: Boolean(data.must_change_password),
       // Private login snapshot, checked under the session RPC's account lock.
       // Never included in the returned browser profile or signed JWT.
       auth_revision: data.auth_revision
@@ -3504,6 +3505,96 @@ async function loginUser(id_num, password) {
     }
     throw err;
   }
+}
+
+function passwordRpcError(error, fallback) {
+  if (["PGRST202", "42883", "42703", "PGRST204"].includes(error?.code)) {
+    const failure = new Error("Account password management is not installed. Apply backend/scripts/20261127-pm1-password-management.sql to the approved database.");
+    failure.statusCode = 503; return failure;
+  }
+  const status = { "22023": 400, "42501": 403, P0002: 404, P0001: 409 }[error?.code];
+  const failure = new Error(error?.message || fallback); failure.statusCode = status || 500; return failure;
+}
+
+async function readAccountCredential(idNum) {
+  if (useLocalFallback) {
+    const user = localData.users.find((entry) => entry.id_num === idNum);
+    if (!user) { const error = new Error("Account not found."); error.statusCode = 404; throw error; }
+    return { ...user, archived_at: user.archived_at || null };
+  }
+  const { data, error } = await supabase.from("users")
+    .select("id_num, password, role, doctor_name, display_name, archived_at, must_change_password")
+    .eq("id_num", idNum).maybeSingle();
+  if (error) throw formatError(error, "Could not verify account credentials.");
+  if (!data) { const missing = new Error("Account not found."); missing.statusCode = 404; throw missing; }
+  return data;
+}
+
+async function changeOwnPassword(idNum, sessionId, currentPassword, newPassword) {
+  if (typeof currentPassword !== "string" || !currentPassword) {
+    const error = new Error("This field is required."); error.statusCode = 400; error.field = "current_password"; throw error;
+  }
+  if (passwordByteLength(currentPassword) > BCRYPT_MAX_BYTES) {
+    const error = new Error("Current password is incorrect."); error.statusCode = 400; error.field = "current_password"; throw error;
+  }
+  validateNewPassword(newPassword);
+  const account = await readAccountCredential(idNum);
+  if (account.archived_at) { const error = new Error("This account is not active."); error.statusCode = 403; throw error; }
+  if (!(await passwordMatches(currentPassword, account.password))) {
+    const error = new Error("Current password is incorrect."); error.statusCode = 400; error.field = "current_password"; throw error;
+  }
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  if (useLocalFallback) {
+    account.password = passwordHash;
+    account.must_change_password = false;
+    return { id_num: account.id_num, role: account.role, doctor_name: account.doctor_name, auth_revision: randomUUID() };
+  }
+  const { data, error } = await supabase.rpc("change_staff_password", {
+    p_user_id_num: idNum, p_session_id: sessionId, p_password_hash: passwordHash
+  });
+  if (error) throw passwordRpcError(error, "Password could not be changed.");
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result?.auth_revision) throw passwordRpcError({ code: "PGRST202" });
+  return { id_num: idNum, role: account.role, doctor_name: account.doctor_name, auth_revision: result.auth_revision };
+}
+
+async function completeRequiredPasswordChange(idNum, sessionId, newPassword) {
+  validateNewPassword(newPassword);
+  const account = await readAccountCredential(idNum);
+  if (!account.must_change_password) { const error = new Error("A required password change is not pending."); error.statusCode = 409; throw error; }
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  if (useLocalFallback) {
+    account.password = passwordHash;
+    account.must_change_password = false;
+    return { id_num: account.id_num, role: account.role, doctor_name: account.doctor_name, auth_revision: randomUUID() };
+  }
+  const { data, error } = await supabase.rpc("complete_staff_password_change", {
+    p_user_id_num: idNum, p_session_id: sessionId, p_password_hash: passwordHash
+  });
+  if (error) throw passwordRpcError(error, "Password could not be changed.");
+  const result = Array.isArray(data) ? data[0] : data;
+  if (!result?.auth_revision) throw passwordRpcError({ code: "PGRST202" });
+  return { id_num: idNum, role: account.role, doctor_name: account.doctor_name, auth_revision: result.auth_revision };
+}
+
+async function resetStaffPassword(targetIdNum, actorIdNum, actorSessionId, passwordHash) {
+  if (typeof passwordHash !== "string" || !/^\$2[aby]\$10\$/.test(passwordHash)) {
+    const error = new Error("A valid bcrypt password hash is required."); error.statusCode = 400; throw error;
+  }
+  if (useLocalFallback) { const error = new Error("Password reset requires the persistent account and session database."); error.statusCode = 503; throw error; }
+  const { data, error } = await supabase.rpc("reset_staff_password", {
+    p_target_id_num: targetIdNum, p_actor_id_num: actorIdNum,
+    p_actor_session_id: actorSessionId, p_password_hash: passwordHash
+  });
+  if (error) throw passwordRpcError(error, "Password reset failed.");
+  return Array.isArray(data) ? data[0] : data;
+}
+
+async function verifyAccountPassword(idNum, password) {
+  if (typeof password !== "string" || !password || passwordByteLength(password) > BCRYPT_MAX_BYTES) return false;
+  const account = await readAccountCredential(idNum);
+  if (account.archived_at || account.role !== "superadmin") return false;
+  return passwordMatches(password, account.password);
 }
 
 // AR1 staff archiving (backend/scripts/20261110-ar1-staff-archive.sql). Archived accounts keep
@@ -3602,8 +3693,11 @@ function validateAccountInput({ id_num, password, role }, { creating }) {
   if ((creating || role !== undefined) && !STAFF_ROLES.includes(role)) {
     throw accountError("Role must be Doctor/Frontdesk (admin) or Superadmin.");
   }
-  if ((creating || password) && (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH)) {
+  if ((creating || password) && (typeof password !== "string" || Array.from(password).length < MIN_PASSWORD_LENGTH)) {
     throw accountError(`Passwords must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+  }
+  if ((creating || password) && passwordByteLength(password) > BCRYPT_MAX_BYTES) {
+    throw accountError("Passwords must be 72 bytes or fewer.");
   }
 }
 
@@ -3661,6 +3755,10 @@ async function createUser({ id_num, password, role, doctor_name }) {
 }
 
 async function updateUser(id_num, { password, role, doctor_name }) {
+  if (password !== undefined) {
+    const error = new Error("Use the account's own password change or the Super Admin reset action.");
+    error.statusCode = 403; throw error;
+  }
   validateAccountInput({ password, role }, { creating: false });
   if (role !== undefined && role !== "superadmin") await assertNotLastSuperadmin(id_num);
   if (useLocalFallback) {
@@ -4597,6 +4695,12 @@ async function getDoctorPatientHistoryVisit(patientId, actor) {
 }
 
 module.exports = {
+  // Read-only Doctor Analytics reuses the established account and timestamp rules.
+  resolveHistoryDoctor,
+  timestampMicroseconds,
+  getServiceDurationSeconds,
+  doctorCounterSpellings,
+  doctorCounterOf,
   getAgeAtVisit,
   getDoctorPatientHistory,
   getDoctorPatientHistoryVisit,
@@ -4649,6 +4753,12 @@ module.exports = {
   requeuePatient,
   undoPatientAction,
   loginUser,
+  passwordMatches,
+  validateNewPassword,
+  changeOwnPassword,
+  completeRequiredPasswordChange,
+  resetStaffPassword,
+  verifyAccountPassword,
   getUsers,
   getArchivedUsers,
   createUser,

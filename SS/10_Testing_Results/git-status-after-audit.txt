@@ -1,0 +1,23 @@
+﻿ M backend/src/services/queueService.js
+ M backend/test/phase23-display-privacy.test.js
+ M frontend/components/DoctorAdmin.js
+ M frontend/components/PatientQueueTable.js
+ M frontend/lib/queueView.js
+ M frontend/pages/index.js
+ M frontend/pages/queue-display.js
+ M frontend/test/d1-shared-dispatch-ui.test.cjs
+ M frontend/test/dashboard-stats.test.cjs
+ M frontend/test/doctor-consultation.test.cjs
+ M frontend/test/fc1-front-desk-confirmation-ui.test.cjs
+ M frontend/test/patient-queue-call.test.cjs
+ M frontend/test/patient-ticket-recovery.test.cjs
+ M frontend/test/phase-a-doctor-presence.test.cjs
+ M frontend/test/queue-display-doctor-queues.test.cjs
+ M frontend/test/queue-view-fixture.cjs
+ M frontend/test/queue-view.test.cjs
+ M frontend/test/superadmin-queue.test.cjs
+?? SS/
+?? backend/test/priority-visibility.test.js
+?? frontend/components/QueuePriorityBadge.js
+?? frontend/test/priority-visibility.test.cjs
+?? frontend/test/queue-priority-module.cjs

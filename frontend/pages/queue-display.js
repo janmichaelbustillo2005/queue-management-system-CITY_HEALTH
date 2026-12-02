@@ -953,6 +953,9 @@ export default function QueueDisplayPage() {
                   <div className="queue-serving-patient text-center h-12">
                     {servingPatient ? (
                       <>
+                        {servingPatient.is_priority === true && (
+                          <span className="queue-serving-priority">PRIORITY</span>
+                        )}
                         <p className="text-[10px] text-white/60 uppercase font-black tracking-widest mt-1">
                           {serviceName(servingPatient.service_type)}
                         </p>
@@ -1015,11 +1018,13 @@ export default function QueueDisplayPage() {
         .queue-serving-body { min-height: 0; overflow: hidden; padding: 32px; }
         .queue-serving-number { height: 140px; min-height: 140px; max-height: 140px; }
         .queue-serving-label, .queue-serving-patient { flex-shrink: 0; }
+        .queue-serving-priority { display: inline-block; background: #b91c1c; color: #fff; font-size: 20px; line-height: 24px; font-weight: 800; letter-spacing: .08em; border-radius: 6px; padding: 2px 14px; }
         @container queue-counters (max-height: 480px) {
           .queue-serving-body { padding: 16px; }
           .queue-serving-label { margin-bottom: 12px; }
           .queue-serving-number { height: 100px; min-height: 100px; max-height: 100px; padding-top: 16px; padding-bottom: 16px; margin-bottom: 16px; }
           .queue-serving-patient { height: 40px; }
+          .queue-serving-priority { font-size: 18px; line-height: 22px; padding: 1px 12px; }
           .queue-serving-status { padding-bottom: 12px; }
         }
         @container queue-counters (max-height: 380px) {
@@ -1031,6 +1036,7 @@ export default function QueueDisplayPage() {
           .queue-serving-number { height: 64px; min-height: 64px; max-height: 64px; padding-top: 4px; padding-bottom: 4px; margin-bottom: 8px; }
           .queue-serving-number > div { font-size: 48px; line-height: 1; }
           .queue-serving-patient { height: 32px; }
+          .queue-serving-priority { font-size: 14px; line-height: 16px; padding: 1px 10px; }
           .queue-serving-patient h4 { font-size: 14px; line-height: 16px; }
           .queue-serving-patient p { font-size: 9px; line-height: 12px; margin-top: 2px; }
           .queue-serving-status { padding-bottom: 8px; }

@@ -1,0 +1,119 @@
+UTC: 2026-12-02T07:47:55.220Z
+Command: .venv-voice/Scripts/python.exe -B -m unittest -v test_tts_service.py (cwd backend/voice)
+Synthetic silent engine doubles only.
+{"at":"2026-12-02T15:47:54+0800","stage":"enqueue-ok","key":"synthetic-retry","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic"}
+{"at":"2026-12-02T15:47:54+0800","stage":"audio-loop-start","audio_thread":"MainThread","process_id":3912}
+{"at":"2026-12-02T15:47:54+0800","stage":"queue-item-start","key":"synthetic-retry"}
+{"at":"2026-12-02T15:47:55+0800","stage":"chime-ok","key":"synthetic-retry"}
+{"at":"2026-12-02T15:47:55+0800","stage":"engine-init-start","rate":165,"volume":1.0}
+{"at":"2026-12-02T15:47:55+0800","stage":"engine-init-ok"}
+{"at":"2026-12-02T15:47:55+0800","stage":"speak-run-start","key":"synthetic-retry","engine_generation":1,"attempt":1,"utterance_name":"tts-1-1","min_duration_ms":0,"text":"Synthetic"}
+{"at":"2026-12-02T15:47:55+0800","stage":"speak-run-error","key":"synthetic-retry","engine_generation":1,"attempt":1,"error":"synthetic SAPI retry"}
+{"at":"2026-12-02T15:47:55+0800","stage":"engine-disposed","reason":"speak-retry","engine_generation":1}
+{"at":"2026-12-02T15:47:55+0800","stage":"engine-init-start","rate":165,"volume":1.0}
+{"at":"2026-12-02T15:47:55+0800","stage":"engine-init-ok"}
+{"at":"2026-12-02T15:47:55+0800","stage":"speak-run-start","key":"synthetic-retry","engine_generation":2,"attempt":2,"utterance_name":"tts-2-2","min_duration_ms":0,"text":"Synthetic"}
+{"at":"2026-12-02T15:47:55+0800","stage":"utterance-finished","name":"tts-2-2","completed":true,"engine_generation":2}
+{"at":"2026-12-02T15:47:55+0800","stage":"speak-run-ok","key":"synthetic-retry","engine_generation":2,"attempt":2,"duration_ms":0}
+{"at":"2026-12-02T15:47:55+0800","stage":"engine-disposed","reason":"after-speak","engine_generation":2}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-retry"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-chime-failure","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic"}
+{"at":"2026-12-02T15:47:55+0800","stage":"audio-loop-start","audio_thread":"MainThread","process_id":3912}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-chime-failure"}
+{"at":"2026-12-02T15:47:55+0800","stage":"chime-error","key":"synthetic-chime-failure","error":"synthetic missing sound device"}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-chime-failure"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-one","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"synthetic-one"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-two","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":2,"text":"synthetic-two"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-duplicate","key":"synthetic-one","queue_number":null}
+{"at":"2026-12-02T15:47:55+0800","stage":"audio-loop-start","audio_thread":"MainThread","process_id":3912}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-one"}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-one"}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-two"}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-two"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-duplicate","key":"synthetic-two","queue_number":null}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-silent","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic"}
+{"at":"2026-12-02T15:47:55+0800","stage":"audio-loop-start","audio_thread":"MainThread","process_id":3912}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-silent"}
+[pyttsx3 dry-run] Synthetic
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-silent"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-silent","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic"}
+{"at":"2026-12-02T15:47:55+0800","stage":"audio-loop-start","audio_thread":"MainThread","process_id":3912}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-silent"}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-silent"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-0","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic announcement"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-1","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic announcement"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-2","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic announcement"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-3","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic announcement"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-4","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic announcement"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-5","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic announcement"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-no-windows","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic"}
+{"at":"2026-12-02T15:47:55+0800","stage":"audio-loop-start","audio_thread":"MainThread","process_id":3912}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-no-windows"}
+{"at":"2026-12-02T15:47:55+0800","stage":"chime-error","key":"synthetic-no-windows","error":"Integrated bell requires Windows winsound"}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-no-windows"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-nonwaiting","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Original"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-duplicate","key":"synthetic-nonwaiting","queue_number":null}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-refresh","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic announcement"}
+{"at":"2026-12-02T15:47:55+0800","stage":"audio-loop-start","audio_thread":"Thread-151 (run_forever)","process_id":3912}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-refresh"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-duplicate","key":"synthetic-refresh","queue_number":null}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-error","key":"synthetic-refresh","error":"Synthetic playback failed"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-refresh","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Retry"}
+{"at":"2026-12-02T15:47:55+0800","stage":"audio-loop-start","audio_thread":"MainThread","process_id":3912}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-refresh"}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-refresh"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-timeout","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Original"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-duplicate","key":"synthetic-timeout","queue_number":null}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-ok","key":"synthetic-refresh","queue_number":null,"patient_name":null,"doctor_name":null,"room":null,"wait":false,"queue_length":1,"text":"Synthetic announcement"}
+{"at":"2026-12-02T15:47:55+0800","stage":"audio-loop-start","audio_thread":"Thread-153 (run_forever)","process_id":3912}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-start","key":"synthetic-refresh"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-duplicate","key":"synthetic-refresh","queue_number":null}
+{"at":"2026-12-02T15:47:55+0800","stage":"queue-item-ok","key":"synthetic-refresh"}
+{"at":"2026-12-02T15:47:55+0800","stage":"enqueue-duplicate","key":"synthetic-refresh","queue_number":null}
+{"at":"2026-12-02T15:47:55+0800","stage":"warm-up-queued","timeout_seconds":1}
+{"at":"2026-12-02T15:47:55+0800","stage":"warm-up-ok"}
+test_callback_error_or_incomplete_completion_fails_after_retry (test_tts_service.CallbackOutcomeTests.test_callback_error_or_incomplete_completion_fails_after_retry) ... [pyttsx3 error] pyttsx3 utterance error: Synthetic callback failure
+[pyttsx3 error] pyttsx3 reported incomplete utterance playback
+ok
+test_callback_failure_retries_with_a_fresh_engine_and_single_bell (test_tts_service.CallbackOutcomeTests.test_callback_failure_retries_with_a_fresh_engine_and_single_bell) ... ok
+test_callbacks_from_engine_stop_do_not_change_a_completed_outcome (test_tts_service.CallbackOutcomeTests.test_callbacks_from_engine_stop_do_not_change_a_completed_outcome) ... ok
+test_failed_key_can_be_resubmitted_and_succeed (test_tts_service.CallbackOutcomeTests.test_failed_key_can_be_resubmitted_and_succeed) ... [pyttsx3 error] pyttsx3 utterance error: Synthetic callback failure
+ok
+test_keep_engine_uses_unique_tokens_between_announcements (test_tts_service.CallbackOutcomeTests.test_keep_engine_uses_unique_tokens_between_announcements) ... ok
+test_later_positive_completion_does_not_erase_callback_failure (test_tts_service.CallbackOutcomeTests.test_later_positive_completion_does_not_erase_callback_failure) ... [pyttsx3 error] pyttsx3 utterance error: Synthetic callback failure
+[pyttsx3 error] pyttsx3 reported incomplete utterance playback
+ok
+test_missing_completion_cannot_be_acknowledged (test_tts_service.CallbackOutcomeTests.test_missing_completion_cannot_be_acknowledged) ... [pyttsx3 error] pyttsx3 did not confirm successful utterance completion
+ok
+test_positive_completion_is_required_before_marking_seen (test_tts_service.CallbackOutcomeTests.test_positive_completion_is_required_before_marking_seen) ... ok
+test_positive_completion_still_requires_minimum_playback_duration (test_tts_service.CallbackOutcomeTests.test_positive_completion_still_requires_minimum_playback_duration) ... ok
+test_stale_generation_and_token_failures_do_not_poison_new_attempt (test_tts_service.CallbackOutcomeTests.test_stale_generation_and_token_failures_do_not_poison_new_attempt) ... ok
+test_stale_positive_completion_cannot_acknowledge_new_attempt (test_tts_service.CallbackOutcomeTests.test_stale_positive_completion_cannot_acknowledge_new_attempt) ... [pyttsx3 error] pyttsx3 did not confirm successful utterance completion
+ok
+test_24_waiters_join_callback_confirmed_success (test_tts_service.ConcurrentCallbackJoinTests.test_24_waiters_join_callback_confirmed_success) ... ok
+test_24_waiters_receive_callback_failure_without_replaying_bell (test_tts_service.ConcurrentCallbackJoinTests.test_24_waiters_receive_callback_failure_without_replaying_bell) ... [pyttsx3 error] pyttsx3 utterance error: Synthetic callback failure
+[pyttsx3 error] pyttsx3 utterance error: Synthetic callback failure
+[pyttsx3 error] pyttsx3 utterance error: Synthetic callback failure
+ok
+test_bell_is_synchronous_once_across_sapi_retry (test_tts_service.IntegratedChimeTests.test_bell_is_synchronous_once_across_sapi_retry) ... ok
+test_chime_failure_does_not_suppress_speech_or_mark_voice_failed (test_tts_service.IntegratedChimeTests.test_chime_failure_does_not_suppress_speech_or_mark_voice_failed) ... ok
+test_deduplicated_worker_keeps_bell_then_speech_in_request_order (test_tts_service.IntegratedChimeTests.test_deduplicated_worker_keeps_bell_then_speech_in_request_order) ... ok
+test_dry_run_and_legacy_payload_never_play_audio (test_tts_service.IntegratedChimeTests.test_dry_run_and_legacy_payload_never_play_audio) ... ok
+test_only_explicit_json_true_requests_chime (test_tts_service.IntegratedChimeTests.test_only_explicit_json_true_requests_chime) ... ok
+test_unsupported_chime_reports_capability_and_still_speaks (test_tts_service.IntegratedChimeTests.test_unsupported_chime_reports_capability_and_still_speaks) ... ok
+test_wav_preserves_slow_descending_bell_and_fade (test_tts_service.IntegratedChimeTests.test_wav_preserves_slow_descending_bell_and_fade) ... ok
+test_nonwaiting_pending_duplicate_keeps_immediate_compatibility (test_tts_service.PendingAnnouncementTests.test_nonwaiting_pending_duplicate_keeps_immediate_compatibility) ... ok
+test_pending_failure_reaches_duplicate_and_allows_retry (test_tts_service.PendingAnnouncementTests.test_pending_failure_reaches_duplicate_and_allows_retry) ... [pyttsx3 error] Synthetic playback failed
+ok
+test_pending_timeout_does_not_remove_or_duplicate_original_work (test_tts_service.PendingAnnouncementTests.test_pending_timeout_does_not_remove_or_duplicate_original_work) ... ok
+test_waiting_duplicate_joins_nonwaiting_original_without_replaying_audio (test_tts_service.PendingAnnouncementTests.test_waiting_duplicate_joins_nonwaiting_original_without_replaying_audio) ... ok
+test_busy_engine_reset_does_not_queue_warmup_behind_speech (test_tts_service.VoiceReadinessTests.test_busy_engine_reset_does_not_queue_warmup_behind_speech) ... ok
+test_idle_startup_still_waits_for_worker_initialization (test_tts_service.VoiceReadinessTests.test_idle_startup_still_waits_for_worker_initialization) ... ok
+test_pending_speech_is_ready_before_worker_initializes_engine (test_tts_service.VoiceReadinessTests.test_pending_speech_is_ready_before_worker_initializes_engine) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 0.488s
+
+OK
+
+Exit: 0

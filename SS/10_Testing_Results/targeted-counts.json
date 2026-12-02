@@ -1,0 +1,109 @@
+[
+  {
+    "name": "Password Management",
+    "dir": "backend",
+    "files": [
+      "password-management-policy.test.js",
+      "password-management-routes.test.js"
+    ],
+    "exit": 0,
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "suites": 0
+  },
+  {
+    "name": "Mandatory Password Middleware",
+    "dir": "backend",
+    "files": [
+      "mandatory-password-middleware.test.js"
+    ],
+    "exit": 0,
+    "tests": 2,
+    "pass": 2,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "suites": 0
+  },
+  {
+    "name": "Doctor Analytics backend",
+    "dir": "backend",
+    "files": [
+      "doctor-analytics.test.js",
+      "doctor-analytics-routes.test.js",
+      "doctor-analytics-postgres.test.js"
+    ],
+    "exit": 0,
+    "tests": 15,
+    "pass": 14,
+    "fail": 0,
+    "skipped": 1,
+    "cancelled": 0,
+    "suites": 0
+  },
+  {
+    "name": "Doctor Analytics frontend",
+    "dir": "frontend",
+    "files": [
+      "doctor-analytics.test.cjs"
+    ],
+    "exit": 0,
+    "tests": 6,
+    "pass": 6,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "suites": 0
+  },
+  {
+    "name": "Unserved Patients",
+    "dir": "backend",
+    "files": [
+      "unserved-patients.test.js"
+    ],
+    "exit": 0,
+    "tests": 5,
+    "pass": 5,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "suites": 0
+  },
+  {
+    "name": "Queue View and E5 frontend",
+    "dir": "frontend",
+    "files": [
+      "queue-view.test.cjs",
+      "priority-visibility.test.cjs",
+      "queue-ticket.test.cjs",
+      "queue-ticket-dialog.test.cjs",
+      "queue-display-doctor-queues.test.cjs"
+    ],
+    "exit": 0,
+    "tests": 58,
+    "pass": 58,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "suites": 0
+  },
+  {
+    "name": "Queue View and E5 backend",
+    "dir": "backend",
+    "files": [
+      "priority-visibility.test.js",
+      "phase23-display-privacy.test.js",
+      "wps-a-aging.test.js"
+    ],
+    "exit": 0,
+    "tests": 40,
+    "pass": 40,
+    "fail": 0,
+    "skipped": 0,
+    "cancelled": 0,
+    "suites": 0
+  }
+]

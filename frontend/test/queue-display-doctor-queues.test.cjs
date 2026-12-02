@@ -87,6 +87,25 @@ const text = (tree) => {
 };
 const hasClass = (node, name) => typeof node.props?.className === "string" && node.props.className.split(/\s+/).includes(name);
 
+test("public priority appears only on its current doctor's serving panel and clears with each snapshot", async () => {
+  const serving = (doctor, priority) => ({ id: doctor, queue_number: `GP-00${doctor}`, counter_id: doctor,
+    status: "serving", service_type: "consultation", is_priority: priority });
+  const scenarios = [
+    { rows: [serving(1, true), serving(2, false)], expected: [1, 0, 0] },
+    { rows: [serving(1, false), serving(2, true)], expected: [0, 1, 0] },
+    { rows: [serving(3, true)], expected: [0, 0, 1] },
+    { rows: [], expected: [0, 0, 0] },
+    { rows: [serving(1, undefined)], expected: [0, 0, 0] }
+  ];
+  for (const { rows, expected } of scenarios) {
+    const { page } = await renderPage(roundRobin({ all_serving: rows }));
+    const cards = nodes(page, node => hasClass(node, "queue-serving-card"));
+    assert.deepEqual(cards.map(card => nodes(card, node => hasClass(node, "queue-serving-priority")).length), expected);
+    cards.forEach(card => nodes(card, node => hasClass(node, "queue-serving-priority")).forEach(badge => assert.equal(text(badge), "PRIORITY")));
+    rows.forEach(row => assert.ok(text(page).includes(row.queue_number), "ticket number remains visible"));
+  }
+});
+
 // { "Doctor 1": { next, waiting } } from the three serving-card footers.
 function servingFooters(page) {
   const cards = nodes(page, (node) => hasClass(node, "queue-serving-card"));

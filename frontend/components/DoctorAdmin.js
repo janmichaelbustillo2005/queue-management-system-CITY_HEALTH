@@ -1,3 +1,4 @@
+import QueuePriorityBadge from "./QueuePriorityBadge";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import SiteFrame from "../components/SiteFrame";
@@ -759,7 +760,7 @@ export default function DoctorAdminPage({ doctorId, doctorName }) {
                   <th className="px-6 py-4 text-xs font-bold brand-text-muted uppercase tracking-wider text-center">
                     Priority
                     {wpsAging && (
-                      <span data-wps-aging-on title={WPS_AGING_HEADER_TITLE} className={`ml-1 inline-block px-1.5 py-0.5 rounded-full text-[10px] normal-case tracking-normal ${QUEUE_AGING_BADGE_CLASS}`}>
+                      <span data-wps-aging-on title={WPS_AGING_HEADER_TITLE} className={`ml-1 inline-block max-w-full break-words px-1.5 py-0.5 rounded-full text-[10px] normal-case tracking-normal ${QUEUE_AGING_BADGE_CLASS}`}>
                         {WPS_AGING_HEADER_LABEL}
                       </span>
                     )}
@@ -832,17 +833,7 @@ export default function DoctorAdminPage({ doctorId, doctorName }) {
                         </span>
                       </td>
                       <td className="px-6 py-4 text-center">
-                        {(row.priority_score || 0) >= 3 ? (
-                          <span className="inline-flex items-center gap-1 text-yellow-700 bg-yellow-100 text-xs font-bold px-2 py-0.5 rounded-full">
-                            <i className="fas fa-star" /> {row.priority_score}
-                          </span>
-                        ) : (row.priority_score || 0) > 0 ? (
-                          <span className="inline-flex items-center gap-1 text-blue-700 bg-blue-100 text-xs font-bold px-2 py-0.5 rounded-full">
-                            <i className="fas fa-star" /> {row.priority_score}
-                          </span>
-                        ) : (
-                          <span className="brand-text-muted text-xs">—</span>
-                        )}
+                        <QueuePriorityBadge row={row} />
                         {queueAgingBonus(row) > 0 && (
                           <span data-aging-bonus={queueAgingBonus(row)} title={queueAgingTitle(row)} className={`ml-1 inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${QUEUE_AGING_BADGE_CLASS}`}>
                             <i className="fas fa-hourglass-half" /> +{queueAgingBonus(row)}

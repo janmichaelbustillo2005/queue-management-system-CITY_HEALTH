@@ -33,7 +33,7 @@ const TOP_KEYS = ["all_serving", "approved_services", "counters", "dispatch_mode
   "recent_called", "serving_count", "settings", "storage_mode", "voice_announcements", "waiting_count", "waiting_queue"];
 const WAITING_KEYS = ["completed_at", "counter_id", "id", "queue_number", "service_type", "status"];
 const WAITING_REQUIRED = ["id", "queue_number", "service_type", "status"];
-const SERVING_KEYS = ["called_at", "counter_id", "counter_name", "id", "queue_number", "service_type", "status"];
+const SERVING_KEYS = ["called_at", "counter_id", "counter_name", "id", "is_priority", "queue_number", "service_type", "status"];
 const RECENT_CALLED_KEYS = ["called_at", "completed_at", "counter_id", "counter_name", "id", "queue_number", "service_type", "status"];
 // counters.id_num is the doctor/room label ("Doctor 1"), never patient data.
 const COUNTER_KEYS = ["id", "id_num", "is_online", "name", "service_types"];
@@ -432,8 +432,8 @@ test("cross-midnight serving visit remains visible, with allowlisted fields only
 test("Queue Display and registration pages read only fields that /display still publishes", () => {
   const page = fs.readFileSync(path.resolve(__dirname, "../../frontend/pages/queue-display.js"), "utf8");
   const readFields = (pattern, source = page) => new Set([...source.matchAll(pattern)].map((match) => match[1]));
-  const group = page.slice(page.indexOf("function groupWaitingQueues"), page.indexOf("function getWaitingPage"));
-  assert.ok(group.length > 100, "groupWaitingQueues was not found");
+  const group = page.slice(page.indexOf("function groupAssignedWaitingQueues"), page.indexOf("let runtimeQueueSettings"));
+  assert.ok(group.length > 100, "groupAssignedWaitingQueues was not found");
   const waitingReads = readFields(/\brow\.(\w+)/g, group);
   for (const field of waitingReads) assert.ok(SERVING_KEYS.includes(field) || WAITING_KEYS.includes(field), `waiting grouping reads ${field}`);
   for (const field of ["id", "status", "completed_at", "counter_id", "service_type"]) assert.ok(WAITING_KEYS.includes(field));

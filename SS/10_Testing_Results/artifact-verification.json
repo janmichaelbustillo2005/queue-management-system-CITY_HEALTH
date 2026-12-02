@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-02T08:01:45.021Z",
+  "selectedPngs": 22,
+  "inventoryEntries": 22,
+  "sourceHashChecks": 7,
+  "gitStatusOutsideSSPreserved": true,
+  "secretScan": "417 text artifacts scanned before final documentation; zero configured secret matches",
+  "auditServer": "closed; loopback ECONNREFUSED",
+  "preExistingDemo": "preserved on port 3100"
+}

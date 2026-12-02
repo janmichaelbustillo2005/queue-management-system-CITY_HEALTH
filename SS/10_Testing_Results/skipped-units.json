@@ -1,0 +1,326 @@
+[
+  {
+    "name": "Accept then Start when the backend clock differs from the database clock",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/accept-clock-skew-postgres.test.js"
+  },
+  {
+    "name": "AR1 staff archiving (isolated PGlite, real backend)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/ar1-staff-archive-postgres.test.js"
+  },
+  {
+    "name": "AR1 rollback",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/ar1-staff-archive-postgres.test.js"
+  },
+  {
+    "name": "C1 call_patient_visit on real PostgreSQL with independent connections",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/c1-atomic-call-concurrency.test.js"
+  },
+  {
+    "name": "A. C1, F5 and W1 installed: real backend workflow",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/c1-f5-w1-backend-workflow.test.js"
+  },
+  {
+    "name": "B. none installed (a database that never had C1/F5/W1): fallbacks fail closed",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/c1-f5-w1-backend-workflow.test.js"
+  },
+  {
+    "name": "C. partial states during installation",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/c1-f5-w1-backend-workflow.test.js"
+  },
+  {
+    "name": "C1 -> F5 -> W1 installation sequence on the development-known schema",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/c1-f5-w1-installation-sequence.test.js"
+  },
+  {
+    "name": "per-migration rollback (exact signatures, no CASCADE)",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/c1-f5-w1-installation-sequence.test.js"
+  },
+  {
+    "name": "D1 installation on the C1 + F5 + W1 development state",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/d1-shared-dispatch-postgres.test.js"
+  },
+  {
+    "name": "D1-R Records draft on the Phase B.2 development state",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/d1-shared-dispatch-postgres.test.js"
+  },
+  {
+    "name": "D1 shared queue through the real backend",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/d1-shared-dispatch-postgres.test.js"
+  },
+  {
+    "name": "Doctor Analytics: real SQL scoping, real JWT/session guards, filters, exports and read-only queries",
+    "reason": "Optional isolated PGlite is unavailable.",
+    "type": "test",
+    "file": "backend/test/doctor-analytics-postgres.test.js"
+  },
+  {
+    "name": "E2E-1 Test B: WPS priority selection (Regular registered first, Senior second)",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/e2e1-test-b-wps.test.js"
+  },
+  {
+    "name": "E2E-1 Test C and Test D on the real backend",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/e2e1-test-c-d.test.js"
+  },
+  {
+    "name": "EP1 Edit Profile (isolated PGlite, real backend)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/ep1-staff-profile-postgres.test.js"
+  },
+  {
+    "name": "EP1 not installed, then rolled back",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/ep1-staff-profile-postgres.test.js"
+  },
+  {
+    "name": "F5 requeue_patient_visit on real PostgreSQL with independent connections",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/f5-requeue-concurrency.test.js"
+  },
+  {
+    "name": "F5 requeue_patient_visit (isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/f5-requeue-postgres.test.js"
+  },
+  {
+    "name": "FC1 Front Desk confirmation, service dispatch with C1 (isolated PGlite, real backend)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/fc1-front-desk-confirmation-postgres.test.js"
+  },
+  {
+    "name": "FC1 with round-robin dispatch (isolated PGlite, real backend)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/fc1-front-desk-confirmation-postgres.test.js"
+  },
+  {
+    "name": "FC1 installation lifecycle (isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/fc1-front-desk-confirmation-postgres.test.js"
+  },
+  {
+    "name": "D1-A installation alongside C1, F5, W1, D1, D1-R and WPS-A",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/i1-shared-wps-a-postgres.test.js"
+  },
+  {
+    "name": "Shared WPS-A through the real backend",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/i1-shared-wps-a-postgres.test.js"
+  },
+  {
+    "name": "Shared dispatch with aging but without D1-A",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/i1-shared-wps-a-postgres.test.js"
+  },
+  {
+    "name": "I2 Finding 8: Call fails closed when C1 cannot be used",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/i2-c1-fail-closed-postgres.test.js"
+  },
+  {
+    "name": "NS1 removes the Not Present database function (isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/ns1-remove-not-present-postgres.test.js"
+  },
+  {
+    "name": "OC1 one confirmation per doctor on real PostgreSQL 17 (independent connections)",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/oc1-one-confirmation-concurrency.test.js"
+  },
+  {
+    "name": "OC1 with round-robin dispatch: one confirmation at a time for each doctor (isolated PGlite, real backend)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/oc1-one-confirmation-postgres.test.js"
+  },
+  {
+    "name": "OC1 with service dispatch (isolated PGlite, real backend)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/oc1-one-confirmation-postgres.test.js"
+  },
+  {
+    "name": "OC1 with shared (D1) dispatch: no doctor before the Call, so no doctor rule (isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/oc1-one-confirmation-postgres.test.js"
+  },
+  {
+    "name": "OC1 installation lifecycle (isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/oc1-one-confirmation-postgres.test.js"
+  },
+  {
+    "name": "OC1 strict rule: reassignment, Undo, transfer and direct writes (round robin, isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/oc1-one-confirmation-postgres.test.js"
+  },
+  {
+    "name": "Phase A persisted sessions and doctor presence PostgreSQL",
+    "reason": "Optional PGlite is not installed; use the temporary package instructions in docs/phase2-consultation.md.",
+    "type": "suite",
+    "file": "backend/test/phase-a-presence-postgres.test.js"
+  },
+  {
+    "name": "Phase B.2 Records compatibility (PostgreSQL)",
+    "reason": "Optional PGlite is not installed; use the temporary package instructions in docs/phase2-consultation.md.",
+    "type": "suite",
+    "file": "backend/test/phase-b2-records-postgres.test.js"
+  },
+  {
+    "name": "Phase 2 PostgreSQL migration and consultation RPCs",
+    "reason": "Optional PGlite is not installed; see docs/phase2-consultation.md to run the SQL integration suite.",
+    "type": "suite",
+    "file": "backend/test/phase2-postgres.test.js"
+  },
+  {
+    "name": "Phase 2.1 PostgreSQL stale Requeue/Undo protection",
+    "reason": "Optional PGlite is not installed; see docs/phase2-consultation.md for the isolated SQL harness.",
+    "type": "suite",
+    "file": "backend/test/phase21-postgres.test.js"
+  },
+  {
+    "name": "Phase 2.2 PostgreSQL Undo waiting ownership and Phase 2.1 history protection",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/phase22-undo-postgres.test.js"
+  },
+  {
+    "name": "R2.2 cancel_patient_visit on real PostgreSQL with independent connections",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/phase25-cancel-rpc-concurrency.test.js"
+  },
+  {
+    "name": "R2.1 revision 2 cancel_patient_visit (isolated PGlite, single connection)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/phase25-cancel-rpc-postgres.test.js"
+  },
+  {
+    "name": "R2.1 revision 2 with a non-superuser function and table owner (isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/phase25-cancel-rpc-postgres.test.js"
+  },
+  {
+    "name": "R1: Reset Queues never clears a later valid call's counter",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/r1-reset-queues-postgres.test.js"
+  },
+  {
+    "name": "RR1 round-robin dispatch on real PostgreSQL 17 (independent connections)",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/rr1-round-robin-concurrency.test.js"
+  },
+  {
+    "name": "RR1 round-robin assignment at registration (isolated PGlite, real backend)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/rr1-round-robin-dispatch-postgres.test.js"
+  },
+  {
+    "name": "RR1 without its database functions fails closed (isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/rr1-round-robin-dispatch-postgres.test.js"
+  },
+  {
+    "name": "RR1 installation lifecycle (isolated PGlite)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/rr1-round-robin-dispatch-postgres.test.js"
+  },
+  {
+    "name": "WPS-A aging with round-robin dispatch (isolated PGlite, real backend)",
+    "reason": "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.",
+    "type": "suite",
+    "file": "backend/test/rr1-wps-a-aging-postgres.test.js"
+  },
+  {
+    "name": "S2: no shared fallback password at login",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/s2-login-backdoor-postgres.test.js"
+  },
+  {
+    "name": "S3: registration priority flags",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/s3-priority-flags-postgres.test.js"
+  },
+  {
+    "name": "S4: Superadmin account safety",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/s4-superadmin-safety-postgres.test.js"
+  },
+  {
+    "name": "W1 cancel_patient_visit with C1 and F5 on real PostgreSQL (independent connections)",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/w1-atomic-cancel-concurrency.test.js"
+  },
+  {
+    "name": "W1 on the development project's known schema (queue_status without 'no-show', Phase B.2)",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/w1-atomic-cancel-concurrency.test.js"
+  },
+  {
+    "name": "WPS-A: backend and database rank waiting visits the same way",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/wps-a-postgres.test.js"
+  },
+  {
+    "name": "WPS-A enabled without its database function",
+    "reason": "Disposable local PostgreSQL not configured; set PHASE25_PG_URL and PHASE25_PG_MODULE.",
+    "type": "suite",
+    "file": "backend/test/wps-a-postgres.test.js"
+  }
+]

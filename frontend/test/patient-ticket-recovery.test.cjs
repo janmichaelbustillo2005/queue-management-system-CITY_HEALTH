@@ -1,3 +1,4 @@
+const { loadQueuePriority } = require("./queue-priority-module.cjs");
 const { before, test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -76,7 +77,7 @@ function harness(name, options = {}) {
   const doctors = [1, 2, 3].map(number => ({ name: `Doctor ${number}`, assignment: "Test services" }));
   const props = { doctors, queueRows: options.rows || [], counters: [], queueSettings: {},
     onRefresh: async () => {}, onNotify: () => {}, onConfirm: () => {}, ...options.props };
-  const jsx = (type, props) => ({ type, props: props || {} });
+  const jsx = (type, props) => type?.name === "QueuePriorityBadge" ? type(props) : ({ type, props: props || {} });
   const module = { exports: {} };
   vm.runInNewContext(code[name], {
     module, exports: module.exports, Set, Map, console, setTimeout: () => 1, clearTimeout: () => {},
@@ -114,6 +115,7 @@ function harness(name, options = {}) {
         return dependency.split("/").pop();
       }
       if (isServicesModule(dependency)) return loadServices();
+      if (dependency.endsWith("/QueuePriorityBadge")) return loadQueuePriority();
       if (isQueueViewModule(dependency)) return loadQueueView();
       throw new Error(`Unexpected dependency: ${dependency}`);
     }

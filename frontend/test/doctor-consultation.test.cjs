@@ -1,3 +1,4 @@
+const { loadQueuePriority } = require("./queue-priority-module.cjs");
 const { before, test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -52,7 +53,7 @@ async function harness(initialRows, options = {}) {
   const backend = { storage_mode: options.storageMode || "supabase", patients: clone(initialRows), counters: clone(options.counters ||
     [doctor(1, initialRows.find((row) => row.status === "serving" && row.counter_id === "Doctor 1")?.id), doctor(2), doctor(3)]) };
   const settings = { refreshInterval: 5, allowQueueReassignment: true, doctor1Online: true, doctor2Online: true, doctor3Online: true };
-  const jsx = (type, props) => ({ type, props: props || {} });
+  const jsx = (type, props) => type?.name === "QueuePriorityBadge" ? type(props) : ({ type, props: props || {} });
   const react = {
     useMemo(callback) { cursor++; return callback(); },
     useState(initial) {
@@ -99,6 +100,7 @@ async function harness(initialRows, options = {}) {
         return options.request ? options.request(route, init, backend) : { success: true };
       } };
       if (isServicesModule(name)) return loadServices();
+      if (name.endsWith("/QueuePriorityBadge")) return loadQueuePriority();
       if (isQueueViewModule(name)) return loadQueueView();
       throw new Error(`Unexpected dependency: ${name}`);
     }

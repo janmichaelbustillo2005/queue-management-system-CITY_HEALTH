@@ -1,0 +1,5623 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "description": "",
+    "title": "standard public schema",
+    "version": "14.5"
+  },
+  "host": "uvmpbgpvmjkfoblrfrdt.supabase.co:443",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json",
+    "application/vnd.pgrst.object+json;nulls=stripped",
+    "application/vnd.pgrst.object+json",
+    "text/csv"
+  ],
+  "produces": [
+    "application/json",
+    "application/vnd.pgrst.object+json;nulls=stripped",
+    "application/vnd.pgrst.object+json",
+    "text/csv"
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "produces": [
+          "application/openapi+json",
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "OpenAPI description (this document)",
+        "tags": [
+          "Introspection"
+        ]
+      }
+    },
+    "/patient_outcome_attribution": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.outcome"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.outcome_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.recorded_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/patient_outcome_attribution"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "summary": "PH1: the authenticated staff account that produced a cancelled or no-show outcome, written by the backend after the outcome committed. One row per outcome (patient_id, outcome, outcome_at = patients.completed_at). Read by Doctor Patient History. Not backfilled.",
+        "tags": [
+          "patient_outcome_attribution"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.patient_outcome_attribution"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "summary": "PH1: the authenticated staff account that produced a cancelled or no-show outcome, written by the backend after the outcome committed. One row per outcome (patient_id, outcome, outcome_at = patients.completed_at). Read by Doctor Patient History. Not backfilled.",
+        "tags": [
+          "patient_outcome_attribution"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.outcome"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.outcome_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.recorded_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "PH1: the authenticated staff account that produced a cancelled or no-show outcome, written by the backend after the outcome committed. One row per outcome (patient_id, outcome, outcome_at = patients.completed_at). Read by Doctor Patient History. Not backfilled.",
+        "tags": [
+          "patient_outcome_attribution"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.outcome"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.outcome_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.actor_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_outcome_attribution.recorded_at"
+          },
+          {
+            "$ref": "#/parameters/body.patient_outcome_attribution"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "PH1: the authenticated staff account that produced a cancelled or no-show outcome, written by the backend after the outcome committed. One row per outcome (patient_id, outcome, outcome_at = patients.completed_at). Read by Doctor Patient History. Not backfilled.",
+        "tags": [
+          "patient_outcome_attribution"
+        ]
+      }
+    },
+    "/action_counts": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.action_count"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.updated_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/action_counts"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "action_counts"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.action_counts"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "action_counts"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.action_count"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.updated_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "action_counts"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.action_count"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.action_counts.updated_at"
+          },
+          {
+            "$ref": "#/parameters/body.action_counts"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "action_counts"
+        ]
+      }
+    },
+    "/counters": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.counters.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.service_types"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.is_online"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.current_patient_id"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/counters"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "counters"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.counters"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "counters"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.counters.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.service_types"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.is_online"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.current_patient_id"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "counters"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.counters.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.service_types"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.is_online"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.counters.current_patient_id"
+          },
+          {
+            "$ref": "#/parameters/body.counters"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "counters"
+        ]
+      }
+    },
+    "/display_settings": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.company_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.department_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.welcome_message"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.refresh_interval"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/display_settings"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "display_settings"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.display_settings"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "display_settings"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.company_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.department_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.welcome_message"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.refresh_interval"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "display_settings"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.company_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.department_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.welcome_message"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.display_settings.refresh_interval"
+          },
+          {
+            "$ref": "#/parameters/body.display_settings"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "display_settings"
+        ]
+      }
+    },
+    "/patient_assignment_history": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.previous_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.new_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.previous_status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.new_status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.reason"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.automatic"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.actor_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.visit_called_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.detail"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/patient_assignment_history"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "summary": "RR1 audit of doctor assignment changes: round-robin assignments at registration, automatic reassignments (previous_doctor -> new_doctor) and pending-reassignment holds when a doctor became unavailable, restorations after Undo/Re-queue, intervention notices and staff transfers. created_at is the time of the change.",
+        "tags": [
+          "patient_assignment_history"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.patient_assignment_history"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "summary": "RR1 audit of doctor assignment changes: round-robin assignments at registration, automatic reassignments (previous_doctor -> new_doctor) and pending-reassignment holds when a doctor became unavailable, restorations after Undo/Re-queue, intervention notices and staff transfers. created_at is the time of the change.",
+        "tags": [
+          "patient_assignment_history"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.previous_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.new_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.previous_status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.new_status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.reason"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.automatic"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.actor_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.visit_called_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.detail"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "RR1 audit of doctor assignment changes: round-robin assignments at registration, automatic reassignments (previous_doctor -> new_doctor) and pending-reassignment holds when a doctor became unavailable, restorations after Undo/Re-queue, intervention notices and staff transfers. created_at is the time of the change.",
+        "tags": [
+          "patient_assignment_history"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.previous_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.new_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.previous_status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.new_status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.reason"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.automatic"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.actor_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.visit_called_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_assignment_history.detail"
+          },
+          {
+            "$ref": "#/parameters/body.patient_assignment_history"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "RR1 audit of doctor assignment changes: round-robin assignments at registration, automatic reassignments (previous_doctor -> new_doctor) and pending-reassignment holds when a doctor became unavailable, restorations after Undo/Re-queue, intervention notices and staff transfers. created_at is the time of the change.",
+        "tags": [
+          "patient_assignment_history"
+        ]
+      }
+    },
+    "/staff_auth_sessions": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.session_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.user_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.doctor_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.last_seen_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.expires_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.revoked_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/staff_auth_sessions"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "summary": "Server-side UUID references for existing custom JWTs. Stores no password/hash, access token, or authentication secret. Presence expires after 75 seconds without a heartbeat; authentication expires after 8 hours.",
+        "tags": [
+          "staff_auth_sessions"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.staff_auth_sessions"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "summary": "Server-side UUID references for existing custom JWTs. Stores no password/hash, access token, or authentication secret. Presence expires after 75 seconds without a heartbeat; authentication expires after 8 hours.",
+        "tags": [
+          "staff_auth_sessions"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.session_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.user_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.doctor_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.last_seen_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.expires_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.revoked_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Server-side UUID references for existing custom JWTs. Stores no password/hash, access token, or authentication secret. Presence expires after 75 seconds without a heartbeat; authentication expires after 8 hours.",
+        "tags": [
+          "staff_auth_sessions"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.session_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.user_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.doctor_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.last_seen_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.expires_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_sessions.revoked_at"
+          },
+          {
+            "$ref": "#/parameters/body.staff_auth_sessions"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Server-side UUID references for existing custom JWTs. Stores no password/hash, access token, or authentication secret. Presence expires after 75 seconds without a heartbeat; authentication expires after 8 hours.",
+        "tags": [
+          "staff_auth_sessions"
+        ]
+      }
+    },
+    "/staff_auth_activity": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.user_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.event"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.occurred_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/staff_auth_activity"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "summary": "Phase B.2 staff login and explicit-logout events, written only by record_staff_login and revoke_staff_auth_session. Secondary to staff_auth_sessions, which remains the authoritative session record. Not backfilled.",
+        "tags": [
+          "staff_auth_activity"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.staff_auth_activity"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "summary": "Phase B.2 staff login and explicit-logout events, written only by record_staff_login and revoke_staff_auth_session. Secondary to staff_auth_sessions, which remains the authoritative session record. Not backfilled.",
+        "tags": [
+          "staff_auth_activity"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.user_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.event"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.occurred_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Phase B.2 staff login and explicit-logout events, written only by record_staff_login and revoke_staff_auth_session. Secondary to staff_auth_sessions, which remains the authoritative session record. Not backfilled.",
+        "tags": [
+          "staff_auth_activity"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.user_id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.event"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.staff_auth_activity.occurred_at"
+          },
+          {
+            "$ref": "#/parameters/body.staff_auth_activity"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Phase B.2 staff login and explicit-logout events, written only by record_staff_login and revoke_staff_auth_session. Secondary to staff_auth_sessions, which remains the authoritative session record. Not backfilled.",
+        "tags": [
+          "staff_auth_activity"
+        ]
+      }
+    },
+    "/patient_records": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.patient_code"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.first_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.middle_initial"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.last_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.full_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.search_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.birthdate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.sex"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.mobile_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.residency"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.philhealth_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/patient_records"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "summary": "Permanent patient records. One record per person; each queue visit in public.patients references it through patient_record_id. Never deleted by the application.",
+        "tags": [
+          "patient_records"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.patient_records"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "summary": "Permanent patient records. One record per person; each queue visit in public.patients references it through patient_record_id. Never deleted by the application.",
+        "tags": [
+          "patient_records"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.patient_code"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.first_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.middle_initial"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.last_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.full_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.search_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.birthdate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.sex"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.mobile_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.residency"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.philhealth_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Permanent patient records. One record per person; each queue visit in public.patients references it through patient_record_id. Never deleted by the application.",
+        "tags": [
+          "patient_records"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.patient_code"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.first_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.middle_initial"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.last_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.full_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.search_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.birthdate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.sex"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.mobile_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.residency"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.philhealth_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patient_records.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.patient_records"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Permanent patient records. One record per person; each queue visit in public.patients references it through patient_record_id. Never deleted by the application.",
+        "tags": [
+          "patient_records"
+        ]
+      }
+    },
+    "/doctor_rotation_state": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.last_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.last_patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.rotation_date"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.updated_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/doctor_rotation_state"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "summary": "RR1 round-robin pointer: the doctor that received the last committed assignment on rotation_date (Asia/Manila operating day). Written only by register_visit_round_robin and dispatch_round_robin.",
+        "tags": [
+          "doctor_rotation_state"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.doctor_rotation_state"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "summary": "RR1 round-robin pointer: the doctor that received the last committed assignment on rotation_date (Asia/Manila operating day). Written only by register_visit_round_robin and dispatch_round_robin.",
+        "tags": [
+          "doctor_rotation_state"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.last_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.last_patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.rotation_date"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.updated_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "RR1 round-robin pointer: the doctor that received the last committed assignment on rotation_date (Asia/Manila operating day). Written only by register_visit_round_robin and dispatch_round_robin.",
+        "tags": [
+          "doctor_rotation_state"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.last_doctor"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.last_patient_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.rotation_date"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.doctor_rotation_state.updated_at"
+          },
+          {
+            "$ref": "#/parameters/body.doctor_rotation_state"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "RR1 round-robin pointer: the doctor that received the last committed assignment on rotation_date (Asia/Manila operating day). Written only by register_visit_round_robin and dispatch_round_robin.",
+        "tags": [
+          "doctor_rotation_state"
+        ]
+      }
+    },
+    "/users": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.users.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.password"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.doctor_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.auth_revision"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.display_name"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/users"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "users"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.users"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "users"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.users.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.password"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.doctor_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.auth_revision"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.display_name"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "users"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.users.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.password"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.doctor_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.auth_revision"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.users.display_name"
+          },
+          {
+            "$ref": "#/parameters/body.users"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/patients": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patients.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.queue_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.service_type"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.mobile_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.called_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.completed_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.counter_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.source"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.priority_score"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.vulnerability_flags"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.residency"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.philhealth_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.birthdate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.sex"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.consultation_started_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.reason"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.visit_state_revision"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.patient_record_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_for"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.not_present_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.not_present_by"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/patients"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "patients"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.patients"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "patients"
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patients.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.queue_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.service_type"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.mobile_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.called_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.completed_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.counter_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.source"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.priority_score"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.vulnerability_flags"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.residency"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.philhealth_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.birthdate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.sex"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.consultation_started_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.reason"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.visit_state_revision"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.patient_record_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_for"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.not_present_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.not_present_by"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "patients"
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.patients.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.queue_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.id_num"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.service_type"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.mobile_number"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.status"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.called_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.completed_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.counter_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.source"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.priority_score"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.vulnerability_flags"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.residency"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.philhealth_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.birthdate"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.sex"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.consultation_started_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.reason"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.visit_state_revision"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.patient_record_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.confirmed_for"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.not_present_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.patients.not_present_by"
+          },
+          {
+            "$ref": "#/parameters/body.patients"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "patients"
+        ]
+      }
+    },
+    "/rpc/confirm_next_patient_visit": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_aging": {
+                  "format": "boolean",
+                  "type": "boolean"
+                },
+                "p_dispatch_mode": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_ranked_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_user_id_num",
+                "p_queue_start",
+                "p_queue_end",
+                "p_ranked_at",
+                "p_aging",
+                "p_dispatch_mode"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) confirm_next_patient_visit"
+        ]
+      }
+    },
+    "/rpc/requeue_patient_visit": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_action": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_called_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_completed_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_counter_id": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_created_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_revision": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_expected_started_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_status": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_reason": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_action",
+                "p_user_id_num",
+                "p_expected_revision",
+                "p_expected_status",
+                "p_expected_created_at",
+                "p_expected_called_at",
+                "p_expected_started_at",
+                "p_expected_completed_at",
+                "p_expected_counter_id"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) requeue_patient_visit"
+        ]
+      }
+    },
+    "/rpc/revoke_staff_user_sessions": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_user_id_num"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) revoke_staff_user_sessions"
+        ]
+      }
+    },
+    "/rpc/qms_oc1_effective_priority": {
+      "get": {
+        "parameters": [
+          {
+            "format": "integer",
+            "in": "query",
+            "name": "p_score",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_created_at",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_ranked_at",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "boolean",
+            "in": "query",
+            "name": "p_aging",
+            "required": true,
+            "type": "boolean"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_effective_priority"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_aging": {
+                  "format": "boolean",
+                  "type": "boolean"
+                },
+                "p_created_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_ranked_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_score": {
+                  "format": "integer",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "p_score",
+                "p_created_at",
+                "p_ranked_at",
+                "p_aging"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_effective_priority"
+        ]
+      }
+    },
+    "/rpc/qms_oc1_day_start": {
+      "get": {
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_day_start"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_day_start"
+        ]
+      }
+    },
+    "/rpc/qms_oc1_visit_doctor": {
+      "get": {
+        "parameters": [
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_service_type",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_counter_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_dispatch_mode",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_visit_doctor"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_counter_id": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_dispatch_mode": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_service_type": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_service_type",
+                "p_counter_id",
+                "p_dispatch_mode"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_visit_doctor"
+        ]
+      }
+    },
+    "/rpc/get_round_robin_dispatch_status": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_queue_start",
+                "p_queue_end"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) get_round_robin_dispatch_status"
+        ]
+      }
+    },
+    "/rpc/qms_oc1_active_doctor": {
+      "get": {
+        "parameters": [
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_status",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_service_type",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_counter_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_confirmed_at",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_confirmed_for",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_completed_at",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_created_at",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_day_start",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_active_doctor"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_completed_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_confirmed_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_confirmed_for": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_counter_id": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_created_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_day_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_service_type": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_status": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_status",
+                "p_service_type",
+                "p_counter_id",
+                "p_confirmed_at",
+                "p_confirmed_for",
+                "p_completed_at",
+                "p_created_at",
+                "p_day_start"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_active_doctor"
+        ]
+      }
+    },
+    "/rpc/qms_rr_effective_priority": {
+      "get": {
+        "parameters": [
+          {
+            "format": "integer",
+            "in": "query",
+            "name": "p_score",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_created_at",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_ranked_at",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "boolean",
+            "in": "query",
+            "name": "p_aging",
+            "required": true,
+            "type": "boolean"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_rr_effective_priority"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_aging": {
+                  "format": "boolean",
+                  "type": "boolean"
+                },
+                "p_created_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_ranked_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_score": {
+                  "format": "integer",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "p_score",
+                "p_created_at",
+                "p_ranked_at",
+                "p_aging"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_rr_effective_priority"
+        ]
+      }
+    },
+    "/rpc/create_staff_auth_session": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_auth_revision": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_doctor_name": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_role": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_session_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_session_id",
+                "p_user_id_num",
+                "p_role",
+                "p_doctor_name",
+                "p_auth_revision"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) create_staff_auth_session"
+        ]
+      }
+    },
+    "/rpc/revoke_staff_auth_session": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_session_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_session_id",
+                "p_user_id_num"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) revoke_staff_auth_session"
+        ]
+      }
+    },
+    "/rpc/qms_rr_approved_services": {
+      "get": {
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_rr_approved_services"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_rr_approved_services"
+        ]
+      }
+    },
+    "/rpc/complete_patient_consultation": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_doctor_name": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_started_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_reason": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_doctor_name",
+                "p_user_id_num",
+                "p_expected_started_at"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) complete_patient_consultation"
+        ]
+      }
+    },
+    "/rpc/call_patient_visit": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_doctor_name": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_revision": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_doctor_name",
+                "p_user_id_num",
+                "p_expected_revision",
+                "p_queue_start",
+                "p_queue_end"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) call_patient_visit"
+        ]
+      }
+    },
+    "/rpc/qms_resolve_doctor_counter": {
+      "get": {
+        "parameters": [
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_value",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_resolve_doctor_counter"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_value": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_value"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_resolve_doctor_counter"
+        ]
+      }
+    },
+    "/rpc/confirm_patient_visit": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_user_id_num",
+                "p_queue_start",
+                "p_queue_end"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) confirm_patient_visit"
+        ]
+      }
+    },
+    "/rpc/get_staff_doctor_presence": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) get_staff_doctor_presence"
+        ]
+      }
+    },
+    "/rpc/validate_staff_auth_session": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_doctor_name": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_role": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_session_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_session_id",
+                "p_user_id_num",
+                "p_role",
+                "p_doctor_name"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) validate_staff_auth_session"
+        ]
+      }
+    },
+    "/rpc/qms_oc1_active_visit": {
+      "get": {
+        "parameters": [
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_doctor",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "bigint",
+            "in": "query",
+            "name": "p_exclude_id",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "format": "timestamp with time zone",
+            "in": "query",
+            "name": "p_day_start",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_active_visit"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_day_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_doctor": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_exclude_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "p_doctor",
+                "p_exclude_id",
+                "p_day_start"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_active_visit"
+        ]
+      }
+    },
+    "/rpc/get_central_records": {
+      "get": {
+        "parameters": [
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_category",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "jsonb",
+            "in": "query",
+            "name": "p_filters",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "format": "integer",
+            "in": "query",
+            "name": "p_page",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "format": "integer",
+            "in": "query",
+            "name": "p_limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) get_central_records"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_category": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_filters": {
+                  "format": "jsonb"
+                },
+                "p_limit": {
+                  "format": "integer",
+                  "type": "integer"
+                },
+                "p_page": {
+                  "format": "integer",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "p_category"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) get_central_records"
+        ]
+      }
+    },
+    "/rpc/qms_oc1_service_doctor": {
+      "get": {
+        "parameters": [
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_service_type",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_service_doctor"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_service_type": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_service_type"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_oc1_service_doctor"
+        ]
+      }
+    },
+    "/rpc/qms_rr_doctor_state": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_queue_start",
+                "p_queue_end"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_rr_doctor_state"
+        ]
+      }
+    },
+    "/rpc/recover_patient_visit": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_action": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_called_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_completed_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_counter_id": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_created_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_revision": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_expected_started_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_status": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_reason": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_action",
+                "p_user_id_num",
+                "p_expected_revision",
+                "p_expected_status",
+                "p_expected_created_at",
+                "p_expected_called_at",
+                "p_expected_started_at",
+                "p_expected_completed_at",
+                "p_expected_counter_id"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) recover_patient_visit"
+        ]
+      }
+    },
+    "/rpc/call_patient_visit_rr": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_aging": {
+                  "format": "boolean",
+                  "type": "boolean"
+                },
+                "p_doctor_name": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_revision": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_ranked_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_doctor_name",
+                "p_user_id_num",
+                "p_expected_revision",
+                "p_queue_start",
+                "p_queue_end",
+                "p_ranked_at",
+                "p_aging"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) call_patient_visit_rr"
+        ]
+      }
+    },
+    "/rpc/set_patient_presence": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_present": {
+                  "format": "boolean",
+                  "type": "boolean"
+                },
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_user_id_num",
+                "p_queue_start",
+                "p_queue_end",
+                "p_present"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) set_patient_presence"
+        ]
+      }
+    },
+    "/rpc/dispatch_round_robin": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_aging": {
+                  "format": "boolean",
+                  "type": "boolean"
+                },
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_ranked_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_queue_start",
+                "p_queue_end",
+                "p_ranked_at",
+                "p_aging"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) dispatch_round_robin"
+        ]
+      }
+    },
+    "/rpc/qms_rr_next_doctor": {
+      "get": {
+        "parameters": [
+          {
+            "format": "text",
+            "in": "query",
+            "name": "p_last",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "text[]",
+            "in": "query",
+            "name": "p_eligible",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_rr_next_doctor"
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_eligible": {
+                  "format": "text[]",
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "p_last": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_last",
+                "p_eligible"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) qms_rr_next_doctor"
+        ]
+      }
+    },
+    "/rpc/register_visit_round_robin": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_visit": {
+                  "format": "jsonb"
+                }
+              },
+              "required": [
+                "p_visit",
+                "p_queue_start",
+                "p_queue_end"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) register_visit_round_robin"
+        ]
+      }
+    },
+    "/rpc/undo_patient_visit_waiting": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_action": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_called_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_completed_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_counter_id": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_created_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_revision": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_expected_started_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_expected_status": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_reason": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_action",
+                "p_user_id_num",
+                "p_expected_revision",
+                "p_expected_status",
+                "p_expected_created_at",
+                "p_expected_called_at",
+                "p_expected_started_at",
+                "p_expected_completed_at",
+                "p_expected_counter_id"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) undo_patient_visit_waiting"
+        ]
+      }
+    },
+    "/rpc/start_patient_consultation": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_accepted_at": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_doctor_name": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_doctor_name",
+                "p_user_id_num",
+                "p_accepted_at"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) start_patient_consultation"
+        ]
+      }
+    },
+    "/rpc/cancel_patient_visit": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_doctor_name": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_expected_revision": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_expected_status": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_reason": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_requested_counter": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_role": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_session_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_session_id",
+                "p_user_id_num",
+                "p_role",
+                "p_doctor_name",
+                "p_expected_revision",
+                "p_expected_status",
+                "p_reason"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) cancel_patient_visit"
+        ]
+      }
+    },
+    "/rpc/heartbeat_staff_auth_session": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_doctor_name": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_role": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_session_id": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_session_id",
+                "p_user_id_num",
+                "p_role",
+                "p_doctor_name"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) heartbeat_staff_auth_session"
+        ]
+      }
+    },
+    "/rpc/transfer_active_consultation": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "p_expected_revision": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "p_new_doctor": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "p_patient_id": {
+                  "format": "bigint",
+                  "type": "integer"
+                },
+                "p_queue_end": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_queue_start": {
+                  "format": "timestamp with time zone",
+                  "type": "string"
+                },
+                "p_user_id_num": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "p_patient_id",
+                "p_new_doctor",
+                "p_user_id_num",
+                "p_expected_revision",
+                "p_queue_start",
+                "p_queue_end"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) transfer_active_consultation"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "patient_outcome_attribution": {
+      "description": "PH1: the authenticated staff account that produced a cancelled or no-show outcome, written by the backend after the outcome committed. One row per outcome (patient_id, outcome, outcome_at = patients.completed_at). Read by Doctor Patient History. Not backfilled.",
+      "required": [
+        "id",
+        "patient_id",
+        "outcome",
+        "outcome_at",
+        "actor_id_num",
+        "actor_role",
+        "recorded_at"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "patient_id": {
+          "format": "bigint",
+          "type": "integer"
+        },
+        "outcome": {
+          "format": "text",
+          "type": "string"
+        },
+        "outcome_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "actor_id_num": {
+          "format": "text",
+          "type": "string"
+        },
+        "actor_role": {
+          "format": "text",
+          "type": "string"
+        },
+        "actor_doctor": {
+          "format": "text",
+          "type": "string"
+        },
+        "recorded_at": {
+          "default": "clock_timestamp()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "action_counts": {
+      "required": [
+        "id",
+        "id_num",
+        "action_count",
+        "updated_at"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "id_num": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "action_count": {
+          "default": 0,
+          "format": "integer",
+          "type": "integer"
+        },
+        "updated_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "counters": {
+      "required": [
+        "id",
+        "id_num",
+        "service_types",
+        "is_online"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "id_num": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "service_types": {
+          "format": "jsonb"
+        },
+        "is_online": {
+          "default": true,
+          "format": "boolean",
+          "type": "boolean"
+        },
+        "current_patient_id": {
+          "description": "Note:\nThis is a Foreign Key to `patients.id`.<fk table='patients' column='id'/>",
+          "format": "bigint",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "display_settings": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "company_name": {
+          "default": "City Health Service Center",
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "department_name": {
+          "default": "General Health Department",
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "welcome_message": {
+          "default": "Welcome to City Health Queuing System",
+          "format": "text",
+          "type": "string"
+        },
+        "refresh_interval": {
+          "default": 10,
+          "format": "integer",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "patient_assignment_history": {
+      "description": "RR1 audit of doctor assignment changes: round-robin assignments at registration, automatic reassignments (previous_doctor -> new_doctor) and pending-reassignment holds when a doctor became unavailable, restorations after Undo/Re-queue, intervention notices and staff transfers. created_at is the time of the change.",
+      "required": [
+        "id",
+        "patient_id",
+        "previous_status",
+        "new_status",
+        "reason",
+        "automatic",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "patient_id": {
+          "format": "bigint",
+          "type": "integer"
+        },
+        "previous_doctor": {
+          "format": "text",
+          "type": "string"
+        },
+        "new_doctor": {
+          "format": "text",
+          "type": "string"
+        },
+        "previous_status": {
+          "format": "text",
+          "type": "string"
+        },
+        "new_status": {
+          "format": "text",
+          "type": "string"
+        },
+        "reason": {
+          "format": "text",
+          "type": "string"
+        },
+        "automatic": {
+          "format": "boolean",
+          "type": "boolean"
+        },
+        "actor_id_num": {
+          "format": "text",
+          "type": "string"
+        },
+        "visit_called_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "clock_timestamp()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "detail": {
+          "format": "text",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "staff_auth_sessions": {
+      "description": "Server-side UUID references for existing custom JWTs. Stores no password/hash, access token, or authentication secret. Presence expires after 75 seconds without a heartbeat; authentication expires after 8 hours.",
+      "required": [
+        "session_id",
+        "user_id_num",
+        "role",
+        "created_at",
+        "last_seen_at",
+        "expires_at"
+      ],
+      "properties": {
+        "session_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "user_id_num": {
+          "description": "Note:\nThis is a Foreign Key to `users.id_num`.<fk table='users' column='id_num'/>",
+          "format": "text",
+          "type": "string"
+        },
+        "role": {
+          "format": "text",
+          "type": "string"
+        },
+        "doctor_name": {
+          "format": "text",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "last_seen_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "expires_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "revoked_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "staff_auth_activity": {
+      "description": "Phase B.2 staff login and explicit-logout events, written only by record_staff_login and revoke_staff_auth_session. Secondary to staff_auth_sessions, which remains the authoritative session record. Not backfilled.",
+      "required": [
+        "id",
+        "user_id_num",
+        "event",
+        "occurred_at"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "user_id_num": {
+          "format": "text",
+          "type": "string"
+        },
+        "event": {
+          "format": "text",
+          "type": "string"
+        },
+        "occurred_at": {
+          "default": "clock_timestamp()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "patient_records": {
+      "description": "Permanent patient records. One record per person; each queue visit in public.patients references it through patient_record_id. Never deleted by the application.",
+      "required": [
+        "id",
+        "first_name",
+        "last_name",
+        "full_name",
+        "search_name",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "patient_code": {
+          "format": "text",
+          "type": "string"
+        },
+        "first_name": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "middle_initial": {
+          "format": "character varying",
+          "maxLength": 2,
+          "type": "string"
+        },
+        "last_name": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "full_name": {
+          "format": "character varying",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "search_name": {
+          "format": "text",
+          "type": "string"
+        },
+        "birthdate": {
+          "format": "date",
+          "type": "string"
+        },
+        "sex": {
+          "format": "character varying",
+          "maxLength": 20,
+          "type": "string"
+        },
+        "mobile_number": {
+          "format": "character varying",
+          "maxLength": 20,
+          "type": "string"
+        },
+        "residency": {
+          "format": "text",
+          "type": "string"
+        },
+        "philhealth_id": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "created_by": {
+          "format": "text",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "doctor_rotation_state": {
+      "description": "RR1 round-robin pointer: the doctor that received the last committed assignment on rotation_date (Asia/Manila operating day). Written only by register_visit_round_robin and dispatch_round_robin.",
+      "required": [
+        "id",
+        "updated_at"
+      ],
+      "properties": {
+        "id": {
+          "default": 1,
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "smallint",
+          "type": "integer"
+        },
+        "last_doctor": {
+          "format": "text",
+          "type": "string"
+        },
+        "last_patient_id": {
+          "format": "bigint",
+          "type": "integer"
+        },
+        "rotation_date": {
+          "format": "date",
+          "type": "string"
+        },
+        "updated_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "users": {
+      "required": [
+        "id_num",
+        "password",
+        "role",
+        "auth_revision"
+      ],
+      "properties": {
+        "id_num": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "password": {
+          "format": "character varying",
+          "maxLength": 255,
+          "type": "string"
+        },
+        "role": {
+          "default": "admin",
+          "enum": [
+            "superadmin",
+            "admin"
+          ],
+          "format": "public.user_role",
+          "type": "string"
+        },
+        "doctor_name": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "auth_revision": {
+          "default": "gen_random_uuid()",
+          "description": "Private account/credential incarnation for custom-JWT session creation. Rotated on identity, password, role, or doctor assignment changes. Never expose in a JWT or public user response.",
+          "format": "uuid",
+          "type": "string"
+        },
+        "display_name": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "patients": {
+      "required": [
+        "id",
+        "queue_number",
+        "id_num",
+        "service_type",
+        "status",
+        "created_at",
+        "visit_state_revision"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "queue_number": {
+          "format": "character varying",
+          "maxLength": 20,
+          "type": "string"
+        },
+        "id_num": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "service_type": {
+          "format": "character varying",
+          "maxLength": 50,
+          "type": "string"
+        },
+        "mobile_number": {
+          "format": "character varying",
+          "maxLength": 20,
+          "type": "string"
+        },
+        "status": {
+          "default": "waiting",
+          "enum": [
+            "waiting",
+            "serving",
+            "completed",
+            "cancelled"
+          ],
+          "format": "public.queue_status",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "called_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "completed_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "counter_id": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "source": {
+          "default": "website",
+          "format": "character varying",
+          "maxLength": 50,
+          "type": "string"
+        },
+        "priority_score": {
+          "default": 0,
+          "format": "integer",
+          "type": "integer"
+        },
+        "vulnerability_flags": {
+          "format": "jsonb"
+        },
+        "residency": {
+          "format": "character varying",
+          "maxLength": 500,
+          "type": "string"
+        },
+        "philhealth_id": {
+          "format": "character varying",
+          "maxLength": 100,
+          "type": "string"
+        },
+        "birthdate": {
+          "format": "date",
+          "type": "string"
+        },
+        "sex": {
+          "format": "character varying",
+          "maxLength": 20,
+          "type": "string"
+        },
+        "consultation_started_at": {
+          "description": "Actual doctor consultation start, recorded by the server-side PostgreSQL RPC. NULL for unstarted and historical consultations; never backfill from called_at.",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "reason": {
+          "format": "text",
+          "type": "string"
+        },
+        "visit_state_revision": {
+          "default": "gen_random_uuid()",
+          "description": "Database-controlled row revision for conditional recovery. Rotated on every update so repeated statuses and identical legacy timestamps cannot reuse an obsolete visit snapshot.",
+          "format": "uuid",
+          "type": "string"
+        },
+        "patient_record_id": {
+          "description": "The permanent patient record this visit belongs to. NULL for visits registered before patient records existed, and for public self-registration.\n\nNote:\nThis is a Foreign Key to `patient_records.id`.<fk table='patient_records' column='id'/>",
+          "format": "bigint",
+          "type": "integer"
+        },
+        "confirmed_at": {
+          "description": "FC1: when the Front Desk confirmed that the patient of THIS visit is present. NULL = Pending Confirmation; a doctor cannot call the visit. Set by confirm_patient_visit only.",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "confirmed_by": {
+          "description": "FC1: id_num of the Frontdesk account that confirmed this visit (NULL while pending).",
+          "format": "text",
+          "type": "string"
+        },
+        "confirmed_for": {
+          "description": "OC1: the doctor the Front Desk confirmation is valid for (the serving doctor once called). Cleared with the confirmation; a reassignment to another doctor clears both.",
+          "format": "text",
+          "type": "string"
+        },
+        "not_present_at": {
+          "description": "OC1: when the Front Desk marked this pending patient Not Present. Skipped when choosing the doctor's next patient until marked present; ticket, priority, registration time and doctor are kept.",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "not_present_by": {
+          "description": "OC1: id_num of the Frontdesk account that marked the patient Not Present (NULL while present).",
+          "format": "text",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "parameters": {
+    "preferParams": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "in": "header",
+      "type": "string"
+    },
+    "preferReturn": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "return=representation",
+        "return=minimal",
+        "return=none"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "preferCount": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "count=none"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "preferPost": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "return=representation",
+        "return=minimal",
+        "return=none",
+        "resolution=ignore-duplicates",
+        "resolution=merge-duplicates"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "select": {
+      "name": "select",
+      "description": "Filtering Columns",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "on_conflict": {
+      "name": "on_conflict",
+      "description": "On Conflict",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "order": {
+      "name": "order",
+      "description": "Ordering",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "range": {
+      "name": "Range",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "header",
+      "type": "string"
+    },
+    "rangeUnit": {
+      "name": "Range-Unit",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "default": "items",
+      "in": "header",
+      "type": "string"
+    },
+    "offset": {
+      "name": "offset",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "limit": {
+      "name": "limit",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.patient_outcome_attribution": {
+      "name": "patient_outcome_attribution",
+      "description": "patient_outcome_attribution",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/patient_outcome_attribution"
+      }
+    },
+    "rowFilter.patient_outcome_attribution.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_outcome_attribution.patient_id": {
+      "name": "patient_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_outcome_attribution.outcome": {
+      "name": "outcome",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_outcome_attribution.outcome_at": {
+      "name": "outcome_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_outcome_attribution.actor_id_num": {
+      "name": "actor_id_num",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_outcome_attribution.actor_role": {
+      "name": "actor_role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_outcome_attribution.actor_doctor": {
+      "name": "actor_doctor",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_outcome_attribution.recorded_at": {
+      "name": "recorded_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.action_counts": {
+      "name": "action_counts",
+      "description": "action_counts",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/action_counts"
+      }
+    },
+    "rowFilter.action_counts.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.action_counts.id_num": {
+      "name": "id_num",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.action_counts.action_count": {
+      "name": "action_count",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.action_counts.updated_at": {
+      "name": "updated_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.counters": {
+      "name": "counters",
+      "description": "counters",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/counters"
+      }
+    },
+    "rowFilter.counters.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.counters.id_num": {
+      "name": "id_num",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.counters.service_types": {
+      "name": "service_types",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.counters.is_online": {
+      "name": "is_online",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.counters.current_patient_id": {
+      "name": "current_patient_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.display_settings": {
+      "name": "display_settings",
+      "description": "display_settings",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/display_settings"
+      }
+    },
+    "rowFilter.display_settings.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.display_settings.company_name": {
+      "name": "company_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.display_settings.department_name": {
+      "name": "department_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.display_settings.welcome_message": {
+      "name": "welcome_message",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.display_settings.refresh_interval": {
+      "name": "refresh_interval",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.patient_assignment_history": {
+      "name": "patient_assignment_history",
+      "description": "patient_assignment_history",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/patient_assignment_history"
+      }
+    },
+    "rowFilter.patient_assignment_history.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.patient_id": {
+      "name": "patient_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.previous_doctor": {
+      "name": "previous_doctor",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.new_doctor": {
+      "name": "new_doctor",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.previous_status": {
+      "name": "previous_status",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.new_status": {
+      "name": "new_status",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.reason": {
+      "name": "reason",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.automatic": {
+      "name": "automatic",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.actor_id_num": {
+      "name": "actor_id_num",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.visit_called_at": {
+      "name": "visit_called_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_assignment_history.detail": {
+      "name": "detail",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.staff_auth_sessions": {
+      "name": "staff_auth_sessions",
+      "description": "staff_auth_sessions",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/staff_auth_sessions"
+      }
+    },
+    "rowFilter.staff_auth_sessions.session_id": {
+      "name": "session_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_sessions.user_id_num": {
+      "name": "user_id_num",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_sessions.role": {
+      "name": "role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_sessions.doctor_name": {
+      "name": "doctor_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_sessions.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_sessions.last_seen_at": {
+      "name": "last_seen_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_sessions.expires_at": {
+      "name": "expires_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_sessions.revoked_at": {
+      "name": "revoked_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.staff_auth_activity": {
+      "name": "staff_auth_activity",
+      "description": "staff_auth_activity",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/staff_auth_activity"
+      }
+    },
+    "rowFilter.staff_auth_activity.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_activity.user_id_num": {
+      "name": "user_id_num",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_activity.event": {
+      "name": "event",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.staff_auth_activity.occurred_at": {
+      "name": "occurred_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.patient_records": {
+      "name": "patient_records",
+      "description": "patient_records",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/patient_records"
+      }
+    },
+    "rowFilter.patient_records.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.patient_code": {
+      "name": "patient_code",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.first_name": {
+      "name": "first_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.middle_initial": {
+      "name": "middle_initial",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.last_name": {
+      "name": "last_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.full_name": {
+      "name": "full_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.search_name": {
+      "name": "search_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.birthdate": {
+      "name": "birthdate",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.sex": {
+      "name": "sex",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.mobile_number": {
+      "name": "mobile_number",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.residency": {
+      "name": "residency",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.philhealth_id": {
+      "name": "philhealth_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.created_by": {
+      "name": "created_by",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patient_records.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.doctor_rotation_state": {
+      "name": "doctor_rotation_state",
+      "description": "doctor_rotation_state",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/doctor_rotation_state"
+      }
+    },
+    "rowFilter.doctor_rotation_state.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.doctor_rotation_state.last_doctor": {
+      "name": "last_doctor",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.doctor_rotation_state.last_patient_id": {
+      "name": "last_patient_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.doctor_rotation_state.rotation_date": {
+      "name": "rotation_date",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.doctor_rotation_state.updated_at": {
+      "name": "updated_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.users": {
+      "name": "users",
+      "description": "users",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/users"
+      }
+    },
+    "rowFilter.users.id_num": {
+      "name": "id_num",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.users.password": {
+      "name": "password",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.users.role": {
+      "name": "role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.users.doctor_name": {
+      "name": "doctor_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.users.auth_revision": {
+      "name": "auth_revision",
+      "description": "Private account/credential incarnation for custom-JWT session creation. Rotated on identity, password, role, or doctor assignment changes. Never expose in a JWT or public user response.",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.users.display_name": {
+      "name": "display_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.patients": {
+      "name": "patients",
+      "description": "patients",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/patients"
+      }
+    },
+    "rowFilter.patients.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.queue_number": {
+      "name": "queue_number",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.id_num": {
+      "name": "id_num",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.service_type": {
+      "name": "service_type",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.mobile_number": {
+      "name": "mobile_number",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.status": {
+      "name": "status",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.called_at": {
+      "name": "called_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.completed_at": {
+      "name": "completed_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.counter_id": {
+      "name": "counter_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.source": {
+      "name": "source",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.priority_score": {
+      "name": "priority_score",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.vulnerability_flags": {
+      "name": "vulnerability_flags",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.residency": {
+      "name": "residency",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.philhealth_id": {
+      "name": "philhealth_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.birthdate": {
+      "name": "birthdate",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.sex": {
+      "name": "sex",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.consultation_started_at": {
+      "name": "consultation_started_at",
+      "description": "Actual doctor consultation start, recorded by the server-side PostgreSQL RPC. NULL for unstarted and historical consultations; never backfill from called_at.",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.reason": {
+      "name": "reason",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.visit_state_revision": {
+      "name": "visit_state_revision",
+      "description": "Database-controlled row revision for conditional recovery. Rotated on every update so repeated statuses and identical legacy timestamps cannot reuse an obsolete visit snapshot.",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.patient_record_id": {
+      "name": "patient_record_id",
+      "description": "The permanent patient record this visit belongs to. NULL for visits registered before patient records existed, and for public self-registration.",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.confirmed_at": {
+      "name": "confirmed_at",
+      "description": "FC1: when the Front Desk confirmed that the patient of THIS visit is present. NULL = Pending Confirmation; a doctor cannot call the visit. Set by confirm_patient_visit only.",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.confirmed_by": {
+      "name": "confirmed_by",
+      "description": "FC1: id_num of the Frontdesk account that confirmed this visit (NULL while pending).",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.confirmed_for": {
+      "name": "confirmed_for",
+      "description": "OC1: the doctor the Front Desk confirmation is valid for (the serving doctor once called). Cleared with the confirmation; a reassignment to another doctor clears both.",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.not_present_at": {
+      "name": "not_present_at",
+      "description": "OC1: when the Front Desk marked this pending patient Not Present. Skipped when choosing the doctor's next patient until marked present; ticket, priority, registration time and doctor are kept.",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.patients.not_present_by": {
+      "name": "not_present_by",
+      "description": "OC1: id_num of the Frontdesk account that marked the patient Not Present (NULL while present).",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    }
+  },
+  "externalDocs": {
+    "description": "PostgREST Documentation",
+    "url": "https://postgrest.org/en/v14/references/api.html"
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "file": "backend/src/services/queueService.js",
+    "sha256": "79ab2237770fb1d78df0c38f3890088aa41398eafd2b29189f520b79b424d673"
+  },
+  {
+    "file": "backend/test/phase23-display-privacy.test.js",
+    "sha256": "ddae06b4109ef36f6f0d72cb9f34845e910cd1f0b2c5a7581bc158c045c1bdf5"
+  },
+  {
+    "file": "frontend/components/DoctorAdmin.js",
+    "sha256": "9254acf14a2270be32637b1820852de3d820f7fe8021d4acc8a9329f21a2c875"
+  },
+  {
+    "file": "frontend/components/PatientQueueTable.js",
+    "sha256": "f9a2a5b79e6fcd2fc93a1b6985eede087a8d606db139867e0a03a75e3c68d79d"
+  },
+  {
+    "file": "frontend/lib/queueView.js",
+    "sha256": "e7ce57a85196dbd35e742666e4ca2b08381b9ebc1b9a9b20840bac0284c58b25"
+  },
+  {
+    "file": "frontend/pages/index.js",
+    "sha256": "40ad57c25b062e87c8830617601a0b253bba53a512db22c34aefadd96b2a713c"
+  },
+  {
+    "file": "frontend/pages/queue-display.js",
+    "sha256": "092046bfc318b67fd6b9587da009e3d0eead72736ac43075a85c3def6688f61c"
+  }
+]

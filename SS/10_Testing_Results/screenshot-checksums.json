@@ -1,0 +1,156 @@
+[
+  {
+    "file": "01_E5_Waiting_Time/01_Frontdesk_Waiting_Time.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 127306,
+    "sha256": "84a59a4890d22f404da6c7177865ceea25c0aa20fcd91e4960eb09d1c7e14e2f"
+  },
+  {
+    "file": "02_E5_Priority_Visibility/03_Patient_Management_Priority.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 127306,
+    "sha256": "84a59a4890d22f404da6c7177865ceea25c0aa20fcd91e4960eb09d1c7e14e2f"
+  },
+  {
+    "file": "02_E5_Priority_Visibility/07_Digital_Pass_Priority.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 151850,
+    "sha256": "fdec5d168d557ceb06e4e648ffe48fa9d0d5aeef576d39cb949da70ddd7ab901"
+  },
+  {
+    "file": "01_E5_Waiting_Time/02_Doctor_Waiting_Time.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 95216,
+    "sha256": "2cd257f86b9263dee2ecf94f1627bbb8fbb2876c31baa1b64a06f4d312f57d1c"
+  },
+  {
+    "file": "02_E5_Priority_Visibility/02_Doctor_Priority_Label.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 95216,
+    "sha256": "2cd257f86b9263dee2ecf94f1627bbb8fbb2876c31baa1b64a06f4d312f57d1c"
+  },
+  {
+    "file": "03_Password_Management/02_Doctor_Change_Password.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 43027,
+    "sha256": "1b3ab9a0821afc750695caf39214f4370feb522ca2f8e50a446ff542c2bf12d8"
+  },
+  {
+    "file": "03_Password_Management/04_Password_Validation.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 43027,
+    "sha256": "1b3ab9a0821afc750695caf39214f4370feb522ca2f8e50a446ff542c2bf12d8"
+  },
+  {
+    "file": "03_Password_Management/01_Frontdesk_Change_Password.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 43027,
+    "sha256": "1b3ab9a0821afc750695caf39214f4370feb522ca2f8e50a446ff542c2bf12d8"
+  },
+  {
+    "file": "03_Password_Management/03_Superadmin_Change_Password.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 43027,
+    "sha256": "1b3ab9a0821afc750695caf39214f4370feb522ca2f8e50a446ff542c2bf12d8"
+  },
+  {
+    "file": "02_E5_Priority_Visibility/05_Public_Display_Priority.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 73562,
+    "sha256": "a57953dbd4604ed9ca7b9d59d3e9c43f1e805c6cdb41fe36f0a7214bc6b2ff48"
+  },
+  {
+    "file": "05_Forgot_Password/01_Login_Forgot_Password.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 803070,
+    "sha256": "8569d525387e9470faa7584440b43138b4d102bea69622ae6f4f4642375d1484"
+  },
+  {
+    "file": "05_Forgot_Password/02_Recovery_Email_Form.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 29999,
+    "sha256": "2a63566d3b97cf6be92aa13a4a9ac3897dfce104bd4e7acbc496819107f89af6"
+  },
+  {
+    "file": "02_E5_Priority_Visibility/04_Superadmin_Priority_Label.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 171195,
+    "sha256": "7432bc17f2f821ecccd0a6a0f137edf96df911d4ca9d958577412a82d9877cf0"
+  },
+  {
+    "file": "04_Superadmin_Password_Reset/01_Staff_Management_Reset_Action.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 83429,
+    "sha256": "d1b2b3acd0691916617cfa3c0ea12999ea90a9563ede673212e461275b5885ef"
+  },
+  {
+    "file": "04_Superadmin_Password_Reset/02_Reset_Confirmation.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 101213,
+    "sha256": "4b7916b2a08249d725ab1b9eed107a7d04b56e289d69baf7bd643e22cbc7f71c"
+  },
+  {
+    "file": "06_Profile_Email/03_Superadmin_Email_Profile.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 119955,
+    "sha256": "29cda505adfb5eeb5e13665b9853d35d92fb6fbe009ed99c106a9a7ea0bf83f5"
+  },
+  {
+    "file": "06_Profile_Email/01_Frontdesk_Email_Profile.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 151947,
+    "sha256": "77bc4ecea2639d672440d83c21130bd7b7717983f53252d2cedc171d57f514c3"
+  },
+  {
+    "file": "06_Profile_Email/02_Doctor_Email_Profile.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 122303,
+    "sha256": "089410eadcf0efe1b5baf9762db7f458f3c13a84cef57efab71902a4d63ba143"
+  },
+  {
+    "file": "06_Profile_Email/04_Email_Verification_Status.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 122303,
+    "sha256": "089410eadcf0efe1b5baf9762db7f458f3c13a84cef57efab71902a4d63ba143"
+  },
+  {
+    "file": "02_E5_Priority_Visibility/01_Frontdesk_Priority_Label.png",
+    "width": 1920,
+    "height": 1080,
+    "bytes": 127289,
+    "sha256": "82394fd934f9e778feee66427e3d2e5b8f615d6175e9ef6d468875b94eb91d9b"
+  },
+  {
+    "file": "01_E5_Waiting_Time/03_Waiting_Time_Bonus_1.png",
+    "width": 1530,
+    "height": 864,
+    "bytes": 445775,
+    "sha256": "f9619ec1ac3d7d67471380a213a1da3231a4530674b3a6a08583f9a392f4cebd"
+  },
+  {
+    "file": "02_E5_Priority_Visibility/06_Printed_Ticket_Priority.png",
+    "width": 1523,
+    "height": 810,
+    "bytes": 155152,
+    "sha256": "ee9e133b30db94b2344233ade1e9abdf9ddfd1317b7edb269e6ff11ff691ec56"
+  }
+]

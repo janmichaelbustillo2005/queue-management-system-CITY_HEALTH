@@ -1,0 +1,7 @@
+UTC: 2026-12-02T07:31:23.583Z
+PHP runtime 8.2.12
+Command: C:/xampp/php/php.exe mailer/test/environment-test.php
+PASS: 18 environment-loading checks. No email was sent.
+
+Command: C:/xampp/php/php.exe mailer/test/branding-test.php
+PASS: 126 offline branding and MIME checks. No email was sent.

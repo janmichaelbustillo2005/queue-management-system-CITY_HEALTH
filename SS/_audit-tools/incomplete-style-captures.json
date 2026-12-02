@@ -1,0 +1,24 @@
+[
+  {
+    "file": "01_E5_Waiting_Time/01_Frontdesk_Waiting_Time.png",
+    "role": "Front Desk",
+    "url": "http://127.0.0.1:3318/patient-management",
+    "capturedAt": "2026-12-02T07:35:44.734Z",
+    "proves": "Actual Waiting Time Adjustment Active header; differs from required Waiting Time on.",
+    "synthetic": true,
+    "masking": "None; synthetic accounts/patients, fields empty",
+    "status": "UI verified against existing mocked API fixture; no end-to-end authentication claim",
+    "viewport": "1920 x 1080"
+  },
+  {
+    "file": "02_E5_Priority_Visibility/03_Patient_Management_Priority.png",
+    "role": "Front Desk",
+    "url": "http://127.0.0.1:3318/patient-management",
+    "capturedAt": "2026-12-02T07:35:44.888Z",
+    "proves": "Priority and regular rows; bold original numeric scores in separate Priority column.",
+    "synthetic": true,
+    "masking": "None; synthetic accounts/patients, fields empty",
+    "status": "UI verified against existing mocked API fixture; no end-to-end authentication claim",
+    "viewport": "1920 x 1080"
+  }
+]

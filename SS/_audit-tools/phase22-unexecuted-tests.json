@@ -1,0 +1,8 @@
+[
+  "Phase 2.2 rollout fingerprints match the approved migration body bytes",
+  "missing schema, functions and roles fail cleanly with 44/56 explicit FAIL rows",
+  "Phase 2.1 preflight and Phase 2.2 post-install checks are repeatable and preserve data/RLS",
+  "post-install verifier detects old recovery, missing grants and a disabled trigger independently",
+  "review-only combined bundle installs from Phase 2 with all 56 checks and preserves clinical fields",
+  "a later failure in the combined bundle rolls back Phase 2.1 metadata and all application state"
+]

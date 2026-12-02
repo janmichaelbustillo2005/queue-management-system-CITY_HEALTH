@@ -1,3 +1,4 @@
+const { loadQueuePriority } = require("./queue-priority-module.cjs");
 // D1 shared dispatch (dispatch_mode "shared") in Frontdesk Patient Management and the queue
 // ticket. Service mode is covered unchanged by patient-queue-call and queue-ticket tests.
 const { before, test } = require("node:test");
@@ -34,7 +35,7 @@ function table(rows, { counters, request } = {}) {
   const hooks = [];
   let cursor = 0;
   const calls = [], notices = [], confirms = [];
-  const jsx = (type, props) => ({ type, props: props || {} });
+  const jsx = (type, props) => type?.name === "QueuePriorityBadge" ? type(props) : ({ type, props: props || {} });
   const module = { exports: {} };
   const props = {
     doctors: [1, 2, 3].map((number) => ({ name: `Doctor ${number}`, assignment: "Test" })),
@@ -66,6 +67,7 @@ function table(rows, { counters, request } = {}) {
         return request ? request(route, init) : { success: true };
       } };
       if (isServicesModule(name)) return loadServices();
+      if (name.endsWith("/QueuePriorityBadge")) return loadQueuePriority();
       if (isQueueViewModule(name)) return loadQueueView();
       throw new Error(`Unexpected dependency: ${name}`);
     }
@@ -144,6 +146,7 @@ function ticketHelpers() {
       if (name === "./api") return { request: async () => ({ dispatch_mode: "shared", patients: [patient(5, "maternity")] }) };
       if (name === "./branding") return { SYSTEM_BRANDING: { logoSrc: "/logo.png" } };
       if (isServicesModule(name)) return loadServices();
+      if (name.endsWith("/QueuePriorityBadge")) return loadQueuePriority();
       if (isQueueViewModule(name)) return loadQueueView();
       throw new Error(`Unexpected dependency: ${name}`);
     }

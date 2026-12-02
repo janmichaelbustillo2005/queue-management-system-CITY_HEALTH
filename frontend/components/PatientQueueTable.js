@@ -1,3 +1,4 @@
+import QueuePriorityBadge from "./QueuePriorityBadge";
 import { useMemo, useRef, useState } from "react";
 import { request } from "../lib/api";
 import QueuePagination from "./QueuePagination";
@@ -31,7 +32,6 @@ import {
   queueDoctorLabel,
   queuePageKey,
   queueRequestedPage,
-  queuePriorityClass,
   queueStatusClass
 } from "../lib/queueView";
 
@@ -380,7 +380,7 @@ export default function PatientQueueTable({
               <th className="px-4 py-4 text-xs font-bold brand-text-muted uppercase tracking-wider text-center">
                 Priority
                 {wpsAging && (
-                  <span data-wps-aging-on title={WPS_AGING_HEADER_TITLE} className={`ml-1 inline-block px-1.5 py-0.5 rounded-full text-[10px] normal-case tracking-normal ${QUEUE_AGING_BADGE_CLASS}`}>
+                  <span data-wps-aging-on title={WPS_AGING_HEADER_TITLE} className={`ml-1 inline-block max-w-full break-words px-1.5 py-0.5 rounded-full text-[10px] normal-case tracking-normal ${QUEUE_AGING_BADGE_CLASS}`}>
                     {WPS_AGING_HEADER_LABEL}
                   </span>
                 )}
@@ -453,13 +453,7 @@ export default function PatientQueueTable({
                     </span>
                   </td>
                   <td className="px-4 py-4 text-center">
-                    {queuePriorityClass(row.priority_score) ? (
-                      <span className={`inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${queuePriorityClass(row.priority_score)}`}>
-                        <i className="fas fa-star" /> {row.priority_score}
-                      </span>
-                    ) : (
-                      <span className="brand-text-muted text-xs">—</span>
-                    )}
+                    <QueuePriorityBadge row={row} />
                     {queueAgingBonus(row) > 0 && (
                       <span data-aging-bonus={queueAgingBonus(row)} title={queueAgingTitle(row)} className={`ml-1 inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full ${QUEUE_AGING_BADGE_CLASS}`}>
                         <i className="fas fa-hourglass-half" /> +{queueAgingBonus(row)}

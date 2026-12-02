@@ -1,0 +1,6 @@
+{
+  "utc": "2026-12-02T07:31:06.323Z",
+  "source": "current frontend working tree",
+  "fixture": "output/priority-visibility/browser-server.cjs",
+  "change": "Harness paths, isolated port 3318, webpack and build-root settings only; existing synthetic seed/API behavior preserved. Current frontend source directories were byte-compared successfully."
+}

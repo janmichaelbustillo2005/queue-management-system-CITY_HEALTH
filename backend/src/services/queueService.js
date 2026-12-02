@@ -2847,6 +2847,9 @@ function toPublicWaitingEntry(patient) {
 function toPublicServingEntry(patient, assignedCounter) {
   return {
     id: patient.id,
+    // Publish only classification presence, never the flags or scheduling score.
+    is_priority: Array.isArray(patient.vulnerability_flags) &&
+      patient.vulnerability_flags.some((flag) => Object.hasOwn(VULNERABILITY_WEIGHTS, flag)),
     queue_number: patient.queue_number,
     service_type: patient.service_type,
     status: patient.status,

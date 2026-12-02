@@ -1,0 +1,69 @@
+{
+  "utc": "2026-12-02T07:47:58.212Z",
+  "backend": {
+    "SUPABASE_URL": {
+      "present": true
+    },
+    "SUPABASE_SERVICE_ROLE_KEY": {
+      "present": true
+    },
+    "JWT_SECRET": {
+      "present": true
+    },
+    "RECOVERY_ENABLED": {
+      "present": false,
+      "enabled": false
+    },
+    "RECOVERY_OTP_HMAC_KEY": {
+      "present": false
+    },
+    "RECOVERY_MAIL_ENCRYPTION_KEY": {
+      "present": false
+    },
+    "MAILER_SERVICE_URL": {
+      "present": false
+    },
+    "MAILER_SERVICE_TOKEN": {
+      "present": false
+    },
+    "WPS_AGING": {
+      "present": false,
+      "enabled": false
+    },
+    "DOCTOR_DISPATCH_MODE": {
+      "present": false
+    }
+  },
+  "mailer": {
+    "SMTP_HOST": {
+      "present": true
+    },
+    "SMTP_PORT": {
+      "present": true
+    },
+    "SMTP_USERNAME": {
+      "present": true
+    },
+    "SMTP_PASSWORD": {
+      "present": true
+    },
+    "SMTP_ENCRYPTION": {
+      "present": true
+    },
+    "SMTP_FROM_EMAIL": {
+      "present": true
+    },
+    "SMTP_FROM_NAME": {
+      "present": true
+    },
+    "MAILER_SERVICE_TOKEN": {
+      "present": false
+    },
+    "brandingExact": true,
+    "tlsSupported": true,
+    "portNumeric": true,
+    "openssl": "available",
+    "actualDelivery": "NOT SENT: no authorized test inbox supplied"
+  },
+  "frontend": {}
+}

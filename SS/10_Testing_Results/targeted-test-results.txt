@@ -1,0 +1,900 @@
+UTC: 2026-12-02T07:32:34.830Z
+Targeted subsets overlap full suites; do not add counts.
+
+GROUP: Password Management
+Command: node --test --test-reporter=tap test/password-management-policy.test.js test/password-management-routes.test.js (cwd backend)
+TAP version 13
+# Subtest: new password policy requires eight characters and rejects empty values
+ok 1 - new password policy requires eight characters and rejects empty values
+  ---
+  duration_ms: 3.4611
+  type: 'test'
+  ...
+# Subtest: bcrypt input is measured in UTF-8 bytes, including multi-byte passwords
+ok 2 - bcrypt input is measured in UTF-8 bytes, including multi-byte passwords
+  ---
+  duration_ms: 0.3581
+  type: 'test'
+  ...
+# Subtest: PM1 migration defaults existing accounts safely and writes no credential fields to audit
+ok 3 - PM1 migration defaults existing accounts safely and writes no credential fields to audit
+  ---
+  duration_ms: 2.2318
+  type: 'test'
+  ...
+# Subtest: temporary login gets a restricted token and completion rotates it into a normal session
+ok 4 - temporary login gets a restricted token and completion rotates it into a normal session
+  ---
+  duration_ms: 29.6862
+  type: 'test'
+  ...
+# Subtest: normal password change binds to the signed-in account and returns rotated credentials
+ok 5 - normal password change binds to the signed-in account and returns rotated credentials
+  ---
+  duration_ms: 5.6642
+  type: 'test'
+  ...
+# Subtest: reset requires Super Admin role and own-password confirmation; temporary password is returned only on success
+ok 6 - reset requires Super Admin role and own-password confirmation; temporary password is returned only on success
+  ---
+  duration_ms: 317.4669
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 635.5625
+
+Exit: 0
+
+GROUP: Mandatory Password Middleware
+Command: node --test --test-reporter=tap test/mandatory-password-middleware.test.js (cwd backend)
+TAP version 13
+# Subtest: temporary-password sessions are blocked from staff APIs, even with a direct URL/API request
+ok 1 - temporary-password sessions are blocked from staff APIs, even with a direct URL/API request
+  ---
+  duration_ms: 5.0356
+  type: 'test'
+  ...
+# Subtest: temporary-password sessions can only reach status, logout and required password change
+ok 2 - temporary-password sessions can only reach status, logout and required password change
+  ---
+  duration_ms: 2.2242
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 272.5051
+
+Exit: 0
+
+GROUP: Doctor Analytics backend
+Command: node --test --test-reporter=tap test/doctor-analytics.test.js test/doctor-analytics-routes.test.js test/doctor-analytics-postgres.test.js (cwd backend)
+TAP version 13
+# Subtest: Doctor Analytics: real SQL scoping, real JWT/session guards, filters, exports and read-only queries
+ok 1 - Doctor Analytics: real SQL scoping, real JWT/session guards, filters, exports and read-only queries # SKIP Optional isolated PGlite is unavailable.
+  ---
+  duration_ms: 3.1755
+  type: 'test'
+  ...
+# Subtest: each doctor can read/export only its own analytics; pagination/search are backend scoped
+ok 2 - each doctor can read/export only its own analytics; pagination/search are backend scoped
+  ---
+  duration_ms: 238.528
+  type: 'test'
+  ...
+# Subtest: identity tampering, Front Desk, Superadmin, unauthenticated and changed account assignments are denied
+ok 3 - identity tampering, Front Desk, Superadmin, unauthenticated and changed account assignments are denied
+  ---
+  duration_ms: 16.8929
+  type: 'test'
+  ...
+# Subtest: database failure is sanitized and never replaced by zero/fallback; invalid filters return 400
+ok 4 - database failure is sanitized and never replaced by zero/fallback; invalid filters return 400
+  ---
+  duration_ms: 10.2559
+  type: 'test'
+  ...
+# Subtest: linked names are authorized and records omit unrelated confidential fields
+ok 5 - linked names are authorized and records omit unrelated confidential fields
+  ---
+  duration_ms: 9.6875
+  type: 'test'
+  ...
+# Subtest: six metrics use distinct visit ids, one registration cohort, valid durations and exclusive outcomes
+ok 6 - six metrics use distinct visit ids, one registration cohort, valid durations and exclusive outcomes
+  ---
+  duration_ms: 8.8905
+  type: 'test'
+  ...
+# Subtest: no valid duration records means null, and empty completion rate is not zero
+ok 7 - no valid duration records means null, and empty completion rate is not zero
+  ---
+  duration_ms: 2.491
+  type: 'test'
+  ...
+# Subtest: calendar presets, Monday week, Manila midnight, custom bounds and invalid inputs
+ok 8 - calendar presets, Monday week, Manila midnight, custom bounds and invalid inputs
+  ---
+  duration_ms: 2.5706
+  type: 'test'
+  ...
+# Subtest: current-day waiting and serving stay active; historical unserved uses recorded evidence
+ok 9 - current-day waiting and serving stay active; historical unserved uses recorded evidence
+  ---
+  duration_ms: 0.6137
+  type: 'test'
+  ...
+# Subtest: cross-date completions stay in their registration cohort and do not include unrelated completions
+ok 10 - cross-date completions stay in their registration cohort and do not include unrelated completions
+  ---
+  duration_ms: 1.0328
+  type: 'test'
+  ...
+# Subtest: transfers, release events and assignment conflicts cannot duplicate a visit or claim another doctor's duration
+ok 11 - transfers, release events and assignment conflicts cannot duplicate a visit or claim another doctor's duration
+  ---
+  duration_ms: 1.0588
+  type: 'test'
+  ...
+# Subtest: service and overlapping priority filters affect the cohort while outcome/search affect only records
+ok 12 - service and overlapping priority filters affect the cohort while outcome/search affect only records
+  ---
+  duration_ms: 1.6718
+  type: 'test'
+  ...
+# Subtest: priority parsing ignores cancellation metadata, deduplicates classifications and never invents Regular
+ok 13 - priority parsing ignores cancellation metadata, deduplicates classifications and never invents Regular
+  ---
+  duration_ms: 0.5838
+  type: 'test'
+  ...
+# Subtest: arrivals include overnight registrations and zero hours; averages use sample counts rather than averages of buckets
+ok 14 - arrivals include overnight registrations and zero hours; averages use sample counts rather than averages of buckets
+  ---
+  duration_ms: 0.871
+  type: 'test'
+  ...
+# Subtest: export contains scoped metrics, notes and records, distinguishes unavailable values, and escapes formula injection
+ok 15 - export contains scoped metrics, notes and records, distinguishes unavailable values, and escapes formula injection
+  ---
+  duration_ms: 39.5968
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 479.7277
+
+Exit: 0
+
+GROUP: Doctor Analytics frontend
+Command: node --test --test-reporter=tap test/doctor-analytics.test.cjs (cwd frontend)
+TAP version 13
+# Subtest: chart configs preserve missing averages, sample tooltips, integer counts, service names and 24 hours
+ok 1 - chart configs preserve missing averages, sample tooltips, integer counts, service names and 24 hours
+  ---
+  duration_ms: 68.0858
+  type: 'test'
+  ...
+# Subtest: filters validate dates, exclude identity parameters and do not send stale preset dates
+ok 2 - filters validate dates, exclude identity parameters and do not send stale preset dates
+  ---
+  duration_ms: 4.802
+  type: 'test'
+  ...
+# Subtest: page renders six cards/six graphs, N/A durations, read-only empty table and filter changes require Apply
+ok 3 - page renders six cards/six graphs, N/A durations, read-only empty table and filter changes require Apply
+  ---
+  duration_ms: 36.8625
+  type: 'test'
+  ...
+# Subtest: record-only outcome/search changes leave summary denominator request unchanged and Reset restores defaults
+ok 4 - record-only outcome/search changes leave summary denominator request unchanged and Reset restores defaults
+  ---
+  duration_ms: 27.1529
+  type: 'test'
+  ...
+# Subtest: older responses and old account payloads cannot replace current filters; failures show Retry
+ok 5 - older responses and old account payloads cannot replace current filters; failures show Retry
+  ---
+  duration_ms: 21.7872
+  type: 'test'
+  ...
+# Subtest: direct page access rejects Front Desk, Superadmin and signed-out users before mounting analytics
+ok 6 - direct page access rejects Front Desk, Superadmin and signed-out users before mounting analytics
+  ---
+  duration_ms: 9.9482
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 367.223
+
+Exit: 0
+
+GROUP: Unserved Patients
+Command: node --test --test-reporter=tap test/unserved-patients.test.js (cwd backend)
+TAP version 13
+# ◇ injected env (6) from .env // tip: ⌘ suppress logs { quiet: true }
+# Subtest: business-date bounds use exclusive Manila midnight
+ok 1 - business-date bounds use exclusive Manila midnight
+  ---
+  duration_ms: 2.9337
+  type: 'test'
+  ...
+# Subtest: classifies pending, confirmed, called, cancelled and incomplete visits from recorded evidence
+ok 2 - classifies pending, confirmed, called, cancelled and incomplete visits from recorded evidence
+  ---
+  duration_ms: 1.1597
+  type: 'test'
+  ...
+# Subtest: today's active visits remain provisional and started visits stay distinct
+ok 3 - today's active visits remain provisional and started visits stay distinct
+  ---
+  duration_ms: 0.3179
+  type: 'test'
+  ...
+# Subtest: cross-day completions and contradictory or missing outcome timestamps stay undetermined
+ok 4 - cross-day completions and contradictory or missing outcome timestamps stay undetermined
+  ---
+  duration_ms: 0.4209
+  type: 'test'
+  ...
+# Subtest: validates calendar dates, filters and bounded pagination
+ok 5 - validates calendar dates, filters and bounded pagination
+  ---
+  duration_ms: 5.6658
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 308.6305
+
+Exit: 0
+
+GROUP: Queue View and E5 frontend
+Command: node --test --test-reporter=tap test/queue-view.test.cjs test/priority-visibility.test.cjs test/queue-ticket.test.cjs test/queue-ticket-dialog.test.cjs test/queue-display-doctor-queues.test.cjs (cwd frontend)
+TAP version 13
+# Subtest: staff badges use classification flags and retain original scores independently of waiting bonuses
+ok 1 - staff badges use classification flags and retain original scores independently of waiting bonuses
+  ---
+  duration_ms: 24.4351
+  type: 'test'
+  ...
+# Subtest: public priority appears only on its current doctor's serving panel and clears with each snapshot
+ok 2 - public priority appears only on its current doctor's serving panel and clears with each snapshot
+  ---
+  duration_ms: 79.4704
+  type: 'test'
+  ...
+# Subtest: all three panels permanently show Now Serving, Next and a numerical Waiting count without a list
+ok 3 - all three panels permanently show Now Serving, Next and a numerical Waiting count without a list
+  ---
+  duration_ms: 5.628
+  type: 'test'
+  ...
+# Subtest: round robin: each serving panel's NEXT and WAITING are its own doctor's, never the shared head
+ok 4 - round robin: each serving panel's NEXT and WAITING are its own doctor's, never the shared head
+  ---
+  duration_ms: 2.791
+  type: 'test'
+  ...
+# Subtest: round robin: a doctor with no waiting visits retains TBA and 0 without a list empty state
+ok 5 - round robin: a doctor with no waiting visits retains TBA and 0 without a list empty state
+  ---
+  duration_ms: 3.0298
+  type: 'test'
+  ...
+# Subtest: round robin: a visit appears once; serving, finished, duplicate and unknown-doctor rows stay out
+ok 6 - round robin: a visit appears once; serving, finished, duplicate and unknown-doctor rows stay out
+  ---
+  duration_ms: 2.7401
+  type: 'test'
+  ...
+# Subtest: round robin: counter id, id_num or name all identify the assigned doctor (as the doctor dashboard does)
+ok 7 - round robin: counter id, id_num or name all identify the assigned doctor (as the doctor dashboard does)
+  ---
+  duration_ms: 2.6527
+  type: 'test'
+  ...
+# Subtest: round robin: unassigned visits stay out of every doctor's Next and waiting count
+ok 8 - round robin: unassigned visits stay out of every doctor's Next and waiting count
+  ---
+  duration_ms: 3.2691
+  type: 'test'
+  ...
+# Subtest: round robin: a reassignment moves the visit between doctor queues on the next poll, without duplication
+ok 9 - round robin: a reassignment moves the visit between doctor queues on the next poll, without duplication
+  ---
+  duration_ms: 5.9258
+  type: 'test'
+  ...
+# Subtest: round robin: a Call moves the visit to Now Serving and recalculates only that doctor's NEXT
+ok 10 - round robin: a Call moves the visit to Now Serving and recalculates only that doctor's NEXT
+  ---
+  duration_ms: 3.2672
+  type: 'test'
+  ...
+# Subtest: D1 shared (without round robin) retains its existing Next and counts without rendering a shared list
+ok 11 - D1 shared (without round robin) retains its existing Next and counts without rendering a shared list
+  ---
+  duration_ms: 3.5268
+  type: 'test'
+  ...
+# Subtest: service dispatch retains its service-routed Next and panel counts
+ok 12 - service dispatch retains its service-routed Next and panel counts
+  ---
+  duration_ms: 2.4431
+  type: 'test'
+  ...
+# Subtest: the retained assignment grouping reads only public display fields
+ok 13 - the retained assignment grouping reads only public display fields
+  ---
+  duration_ms: 0.5298
+  type: 'test'
+  ...
+# Subtest: doctor labels, rooms, serving tickets, status and existing ticket typography remain intact
+ok 14 - doctor labels, rooms, serving tickets, status and existing ticket typography remain intact
+  ---
+  duration_ms: 3.3959
+  type: 'test'
+  ...
+# Subtest: a long waiting queue retains its complete count and priority head without exposing its tail
+ok 15 - a long waiting queue retains its complete count and priority head without exposing its tail
+  ---
+  duration_ms: 2.96
+  type: 'test'
+  ...
+# Subtest: Now Serving stays visible beyond former flip cycles while polling, speech and clock continue
+ok 16 - Now Serving stays visible beyond former flip cycles while polling, speech and clock continue
+  ---
+  duration_ms: 74.3815
+  type: 'test'
+  ...
+# Subtest: opening verifies the saved ID before showing any pass or delivery action
+ok 17 - opening verifies the saved ID before showing any pass or delivery action
+  ---
+  duration_ms: 19.9112
+  type: 'test'
+  ...
+# Subtest: initial verification failure hides the pass; explicit retry revalidates without duplicate reads
+ok 18 - initial verification failure hides the pass; explicit retry revalidates without duplicate reads
+  ---
+  duration_ms: 5.0345
+  type: 'test'
+  ...
+# Subtest: 5-second status refresh updates Photo Mode without adding background loading controls
+ok 19 - 5-second status refresh updates Photo Mode without adding background loading controls
+  ---
+  duration_ms: 5.0126
+  type: 'test'
+  ...
+# Subtest: a failed background read removes stale validity and the next poll can recover
+ok 20 - a failed background read removes stale validity and the next poll can recover
+  ---
+  duration_ms: 5.3611
+  type: 'test'
+  ...
+# Subtest: parent table props cannot replace this dialog's verified status
+ok 21 - parent table props cannot replace this dialog's verified status
+  ---
+  duration_ms: 4.9065
+  type: 'test'
+  ...
+# Subtest: older dialog polls cannot overwrite refreshed delivery results
+ok 22 - older dialog polls cannot overwrite refreshed delivery results
+  ---
+  duration_ms: 5.3818
+  type: 'test'
+  ...
+# Subtest: delivery verification prevents a later periodic read from overtaking and then resumes polling
+ok 23 - delivery verification prevents a later periodic read from overtaking and then resumes polling
+  ---
+  duration_ms: 9.5845
+  type: 'test'
+  ...
+# Subtest: a failed delivery closes its popup and releases periodic verification
+ok 24 - a failed delivery closes its popup and releases periodic verification
+  ---
+  duration_ms: 5.2295
+  type: 'test'
+  ...
+# Subtest: Actions unmount resumes polling and its delayed older response cannot restore waiting status
+ok 25 - Actions unmount resumes polling and its delayed older response cannot restore waiting status
+  ---
+  duration_ms: 4.4713
+  type: 'test'
+  ...
+# Subtest: a periodic read started before delivery cannot overwrite its freshly verified result
+ok 26 - a periodic read started before delivery cannot overwrite its freshly verified result
+  ---
+  duration_ms: 4.5194
+  type: 'test'
+  ...
+# Subtest: native Full Screen targets eligible content, enables Photo Mode, and cleans up modal focus on close
+ok 27 - native Full Screen targets eligible content, enables Photo Mode, and cleans up modal focus on close
+  ---
+  duration_ms: 3.4144
+  type: 'test'
+  ...
+# Subtest: Exit Photo Mode exits native fullscreen while preserving the open dialog and delivery actions
+ok 28 - Exit Photo Mode exits native fullscreen while preserving the open dialog and delivery actions
+  ---
+  duration_ms: 2.9383
+  type: 'test'
+  ...
+# Subtest: a fullscreen request completing after close exits fullscreen without late state writes
+ok 29 - a fullscreen request completing after close exits fullscreen without late state writes
+  ---
+  duration_ms: 3.0539
+  type: 'test'
+  ...
+# Subtest: unmount cancels timers and late poll/delivery updates while restoring the opener focus
+ok 30 - unmount cancels timers and late poll/delivery updates while restoring the opener focus
+  ---
+  duration_ms: 4.6415
+  type: 'test'
+  ...
+# Subtest: ticket whitelists saved queue information and uses the saved Philippine registration time
+ok 31 - ticket whitelists saved queue information and uses the saved Philippine registration time
+  ---
+  duration_ms: 66.7148
+  type: 'test'
+  ...
+# Subtest: known assigned counter is retained; inactive and unknown statuses never look like a new waiting ticket
+ok 32 - known assigned counter is retained; inactive and unknown statuses never look like a new waiting ticket
+  ---
+  duration_ms: 4.8429
+  type: 'test'
+  ...
+# Subtest: priority patients get only a small PRIORITY line; regular tickets are unchanged
+ok 33 - priority patients get only a small PRIORITY line; regular tickets are unchanged
+  ---
+  duration_ms: 5.9757
+  type: 'test'
+  ...
+# Subtest: patient-ahead snapshot follows backend weighted order and service-specific doctor, with no serving count
+ok 34 - patient-ahead snapshot follows backend weighted order and service-specific doctor, with no serving count
+  ---
+  duration_ms: 2.6208
+  type: 'test'
+  ...
+# Subtest: lost-ticket retrieval reads authenticated queue by exact ID and performs no writes
+ok 35 - lost-ticket retrieval reads authenticated queue by exact ID and performs no writes
+  ---
+  duration_ms: 4.9857
+  type: 'test'
+  ...
+# Subtest: retrieval cannot fall back to queue number or stale row after an API error
+ok 36 - retrieval cannot fall back to queue number or stale row after an API error
+  ---
+  duration_ms: 6.0576
+  type: 'test'
+  ...
+# Subtest: screen SVG and exported drawing share queue/status content and exclude protected patient details
+ok 37 - screen SVG and exported drawing share queue/status content and exclude protected patient details
+  ---
+  duration_ms: 6.8638
+  type: 'test'
+  ...
+# Subtest: ticket text is escaped in SVG and print HTML and PNG filename excludes unsafe path characters
+ok 38 - ticket text is escaped in SVG and print HTML and PNG filename excludes unsafe path characters
+  ---
+  duration_ms: 4.2369
+  type: 'test'
+  ...
+# Subtest: PNG generation captures only the ticket, embeds the official logo, and exports at 3x resolution
+ok 39 - PNG generation captures only the ticket, embeds the official logo, and exports at 3x resolution
+  ---
+  duration_ms: 7.3796
+  type: 'test'
+  ...
+# Subtest: thermal printing keeps the existing popup and Courier layout while using original record time and status
+ok 40 - thermal printing keeps the existing popup and Courier layout while using original record time and status
+  ---
+  duration_ms: 3.3768
+  type: 'test'
+  ...
+# Subtest: thermal ticket fits the JK-5802H's 48mm printable width without clipping
+ok 41 - thermal ticket fits the JK-5802H's 48mm printable width without clipping
+  ---
+  duration_ms: 4.3353
+  type: 'test'
+  ...
+# Subtest: delivery revalidates status, prevents repeated clicks, and prints the refreshed record
+ok 42 - delivery revalidates status, prevents repeated clicks, and prints the refreshed record
+  ---
+  duration_ms: 9.0435
+  type: 'test'
+  ...
+# Subtest: the emphasized delivery action comes first and defaults keep the dialog's existing buttons
+ok 43 - the emphasized delivery action comes first and defaults keep the dialog's existing buttons
+  ---
+  duration_ms: 16.3436
+  type: 'test'
+  ...
+# Subtest: opening the print window is not reported as a finished printout
+ok 44 - opening the print window is not reported as a finished printout
+  ---
+  duration_ms: 6.6163
+  type: 'test'
+  ...
+# Subtest: delivery refuses stale tickets after auth or retrieval failure and closes the blank print popup
+ok 45 - delivery refuses stale tickets after auth or retrieval failure and closes the blank print popup
+  ---
+  duration_ms: 4.5348
+  type: 'test'
+  ...
+# Subtest: unmount cancels pending ticket delivery and closes its print popup
+ok 46 - unmount cancels pending ticket delivery and closes its print popup
+  ---
+  duration_ms: 6.1223
+  type: 'test'
+  ...
+# Subtest: cancelled PNG exports stop before fetching or downloading a ticket
+ok 47 - cancelled PNG exports stop before fetching or downloading a ticket
+  ---
+  duration_ms: 2.4159
+  type: 'test'
+  ...
+# Subtest: EP1: the ticket shows the assigned doctor's current name with the counter the display announces
+ok 48 - EP1: the ticket shows the assigned doctor's current name with the counter the display announces
+  ---
+  duration_ms: 2.6647
+  type: 'test'
+  ...
+# Subtest: RR1: a round-robin ticket names the doctor saved at registration; plain shared dispatch still promises none
+ok 49 - RR1: a round-robin ticket names the doctor saved at registration; plain shared dispatch still promises none
+  ---
+  duration_ms: 3.1073
+  type: 'test'
+  ...
+# Subtest: the shown doctor is the assigned doctor, else the service doctor; shared dispatch leaves waiting visits unassigned
+ok 50 - the shown doctor is the assigned doctor, else the service doctor; shared dispatch leaves waiting visits unassigned
+  ---
+  duration_ms: 2.5154
+  type: 'test'
+  ...
+# Subtest: counters count the four statuses from the records, per dispatch mode, and ignore other statuses
+ok 51 - counters count the four statuses from the records, per dispatch mode, and ignore other statuses
+  ---
+  duration_ms: 2.5953
+  type: 'test'
+  ...
+# Subtest: search matches patient name or queue number, case-insensitively; status and doctor filters
+ok 52 - search matches patient name or queue number, case-insensitively; status and doctor filters
+  ---
+  duration_ms: 0.5402
+  type: 'test'
+  ...
+# Subtest: badges, priorities and time use one set of styles and the stored timestamp
+ok 53 - badges, priorities and time use one set of styles and the stored timestamp
+  ---
+  duration_ms: 42.6306
+  type: 'test'
+  ...
+# Subtest: paginateQueueRows shows 10 records per page and keeps the page within the records
+ok 54 - paginateQueueRows shows 10 records per page and keeps the page within the records
+  ---
+  duration_ms: 1.1577
+  type: 'test'
+  ...
+# Subtest: the page summary reads Showing first–last of total
+ok 55 - the page summary reads Showing first–last of total
+  ---
+  duration_ms: 0.6061
+  type: 'test'
+  ...
+# Subtest: page numbers list every page up to 7, then the ends and the neighbours of the current page
+ok 56 - page numbers list every page up to 7, then the ends and the neighbours of the current page
+  ---
+  duration_ms: 0.5693
+  type: 'test'
+  ...
+# Subtest: a page belongs to the filters it was chosen under; changed filters start at page 1
+ok 57 - a page belongs to the filters it was chosen under; changed filters start at page 1
+  ---
+  duration_ms: 0.6497
+  type: 'test'
+  ...
+# Subtest: WPS-A: the aging bonus is the backend's effective_priority minus the stored score, for waiting visits only
+ok 58 - WPS-A: the aging bonus is the backend's effective_priority minus the stored score, for waiting visits only
+  ---
+  duration_ms: 0.6943
+  type: 'test'
+  ...
+1..58
+# tests 58
+# suites 0
+# pass 58
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 494.8331
+
+Exit: 0
+
+GROUP: Queue View and E5 backend
+Command: node --test --test-reporter=tap test/priority-visibility.test.js test/phase23-display-privacy.test.js test/wps-a-aging.test.js (cwd backend)
+TAP version 13
+# Subtest: mock Supabase: anonymous GET /display is public, allowlist-only and free of protected data
+ok 1 - mock Supabase: anonymous GET /display is public, allowlist-only and free of protected data
+  ---
+  duration_ms: 189.0049
+  type: 'test'
+  ...
+# Subtest: mock Supabase: EP1 the board names a doctor counter by its saved display name, publishing nothing else of the account
+ok 2 - mock Supabase: EP1 the board names a doctor counter by its saved display name, publishing nothing else of the account
+  ---
+  duration_ms: 13.2432
+  type: 'test'
+  ...
+# Subtest: mock Supabase: waiting and next-in-line carry only queue-card fields and no patient name
+ok 3 - mock Supabase: waiting and next-in-line carry only queue-card fields and no patient name
+  ---
+  duration_ms: 26.6382
+  type: 'test'
+  ...
+# Subtest: mock Supabase: next-in-line is null when nobody waits
+ok 4 - mock Supabase: next-in-line is null when nobody waits
+  ---
+  duration_ms: 8.185
+  type: 'test'
+  ...
+# Subtest: mock Supabase: serving entries expose only the card fields and identify the visit by queue number
+ok 5 - mock Supabase: serving entries expose only the card fields and identify the visit by queue number
+  ---
+  duration_ms: 22.1635
+  type: 'test'
+  ...
+# Subtest: mock Supabase: recent_called is allowlisted and carries no patient name
+ok 6 - mock Supabase: recent_called is allowlisted and carries no patient name
+  ---
+  duration_ms: 17.4697
+  type: 'test'
+  ...
+# Subtest: mock Supabase: counter cards keep doctor and availability data but not the attached patient
+ok 7 - mock Supabase: counter cards keep doctor and availability data but not the attached patient
+  ---
+  duration_ms: 22.7014
+  type: 'test'
+  ...
+# Subtest: mock Supabase: announcement collections are allowlisted, stable across polls, withdrawn on cancel and renewed by Re-Call
+ok 8 - mock Supabase: announcement collections are allowlisted, stable across polls, withdrawn on cancel and renewed by Re-Call
+  ---
+  duration_ms: 24.3178
+  type: 'test'
+  ...
+# Subtest: mock Supabase: columns added to the database later stay private (allowlist, not blocklist)
+ok 9 - mock Supabase: columns added to the database later stay private (allowlist, not blocklist)
+  ---
+  duration_ms: 20.6838
+  type: 'test'
+  ...
+# Subtest: mock Supabase: building the public response does not alter stored patient records
+ok 10 - mock Supabase: building the public response does not alter stored patient records
+  ---
+  duration_ms: 20.1965
+  type: 'test'
+  ...
+# Subtest: mock Supabase: weighted-priority order is unchanged, per doctor and overall
+ok 11 - mock Supabase: weighted-priority order is unchanged, per doctor and overall
+  ---
+  duration_ms: 20.081
+  type: 'test'
+  ...
+# Subtest: mock Supabase: call eligibility and tie-breaking still follow weighted priority
+ok 12 - mock Supabase: call eligibility and tie-breaking still follow weighted priority
+  ---
+  duration_ms: 13.6147
+  type: 'test'
+  ...
+# Subtest: mock Supabase: identifier-like id_num values (citizen, PhilHealth, SSS style) never reach the anonymous response
+ok 13 - mock Supabase: identifier-like id_num values (citizen, PhilHealth, SSS style) never reach the anonymous response
+  ---
+  duration_ms: 14.2269
+  type: 'test'
+  ...
+# Subtest: mock Supabase: voice and accepted events are minimized to queue number, doctor/room and event identity
+ok 14 - mock Supabase: voice and accepted events are minimized to queue number, doctor/room and event identity
+  ---
+  duration_ms: 21.7144
+  type: 'test'
+  ...
+# Subtest: local fallback: anonymous GET /display is public, allowlist-only and free of protected data
+ok 15 - local fallback: anonymous GET /display is public, allowlist-only and free of protected data
+  ---
+  duration_ms: 13.4139
+  type: 'test'
+  ...
+# Subtest: local fallback: waiting and next-in-line carry only queue-card fields and no patient name
+ok 16 - local fallback: waiting and next-in-line carry only queue-card fields and no patient name
+  ---
+  duration_ms: 17.1433
+  type: 'test'
+  ...
+# Subtest: local fallback: next-in-line is null when nobody waits
+ok 17 - local fallback: next-in-line is null when nobody waits
+  ---
+  duration_ms: 13.3105
+  type: 'test'
+  ...
+# Subtest: local fallback: serving entries expose only the card fields and identify the visit by queue number
+ok 18 - local fallback: serving entries expose only the card fields and identify the visit by queue number
+  ---
+  duration_ms: 9.8416
+  type: 'test'
+  ...
+# Subtest: local fallback: recent_called is allowlisted and carries no patient name
+ok 19 - local fallback: recent_called is allowlisted and carries no patient name
+  ---
+  duration_ms: 10.3718
+  type: 'test'
+  ...
+# Subtest: local fallback: counter cards keep doctor and availability data but not the attached patient
+ok 20 - local fallback: counter cards keep doctor and availability data but not the attached patient
+  ---
+  duration_ms: 11.9046
+  type: 'test'
+  ...
+# Subtest: local fallback: announcement collections are allowlisted, stable across polls, withdrawn on cancel and renewed by Re-Call
+ok 21 - local fallback: announcement collections are allowlisted, stable across polls, withdrawn on cancel and renewed by Re-Call
+  ---
+  duration_ms: 14.9855
+  type: 'test'
+  ...
+# Subtest: local fallback: columns added to the database later stay private (allowlist, not blocklist)
+ok 22 - local fallback: columns added to the database later stay private (allowlist, not blocklist)
+  ---
+  duration_ms: 13.958
+  type: 'test'
+  ...
+# Subtest: local fallback: building the public response does not alter stored patient records
+ok 23 - local fallback: building the public response does not alter stored patient records
+  ---
+  duration_ms: 12.7854
+  type: 'test'
+  ...
+# Subtest: local fallback: weighted-priority order is unchanged, per doctor and overall
+ok 24 - local fallback: weighted-priority order is unchanged, per doctor and overall
+  ---
+  duration_ms: 10.8435
+  type: 'test'
+  ...
+# Subtest: local fallback: call eligibility and tie-breaking still follow weighted priority
+ok 25 - local fallback: call eligibility and tie-breaking still follow weighted priority
+  ---
+  duration_ms: 9.8184
+  type: 'test'
+  ...
+# Subtest: local fallback: identifier-like id_num values (citizen, PhilHealth, SSS style) never reach the anonymous response
+ok 26 - local fallback: identifier-like id_num values (citizen, PhilHealth, SSS style) never reach the anonymous response
+  ---
+  duration_ms: 13.1505
+  type: 'test'
+  ...
+# Subtest: local fallback: voice and accepted events are minimized to queue number, doctor/room and event identity
+ok 27 - local fallback: voice and accepted events are minimized to queue number, doctor/room and event identity
+  ---
+  duration_ms: 10.0773
+  type: 'test'
+  ...
+# Subtest: cross-midnight serving visit remains visible, with allowlisted fields only
+ok 28 - cross-midnight serving visit remains visible, with allowlisted fields only
+  ---
+  duration_ms: 21.5956
+  type: 'test'
+  ...
+# Subtest: Queue Display and registration pages read only fields that /display still publishes
+ok 29 - Queue Display and registration pages read only fields that /display still publishes
+  ---
+  duration_ms: 3.334
+  type: 'test'
+  ...
+# Subtest: public serving classification is a boolean based on known flags, never scores; terminal states clear it
+ok 30 - public serving classification is a boolean based on known flags, never scores; terminal states clear it
+  ---
+  duration_ms: 179.8832
+  type: 'test'
+  ...
+# Subtest: policy constants: 10-minute step, +2 cap
+ok 31 - policy constants: 10-minute step, +2 cap
+  ---
+  duration_ms: 1.7212
+  type: 'test'
+  ...
+# Subtest: bonus at 0, 9, 10, 20 minutes, the step edges and long waits
+ok 32 - bonus at 0, 9, 10, 20 minutes, the step edges and long waits
+  ---
+  duration_ms: 2.9247
+  type: 'test'
+  ...
+# Subtest: no bonus without aging, for a future registration, or an unreadable time
+ok 33 - no bonus without aging, for a future registration, or an unreadable time
+  ---
+  duration_ms: 0.3906
+  type: 'test'
+  ...
+# Subtest: effective priority per category never exceeds base + 2
+ok 34 - effective priority per category never exceeds base + 2
+  ---
+  duration_ms: 0.6941
+  type: 'test'
+  ...
+# Subtest: without aging the order is the original WPS order (score DESC, arrival ASC, id ASC)
+ok 35 - without aging the order is the original WPS order (score DESC, arrival ASC, id ASC)
+  ---
+  duration_ms: 2.2127
+  type: 'test'
+  ...
+# Subtest: aging lets a long-waiting Regular pass a newer lower category, but never a protected one
+ok 36 - aging lets a long-waiting Regular pass a newer lower category, but never a protected one
+  ---
+  duration_ms: 1.8851
+  type: 'test'
+  ...
+# Subtest: ties: equal effective and base fall back to registration time, then id
+ok 37 - ties: equal effective and base fall back to registration time, then id
+  ---
+  duration_ms: 0.5004
+  type: 'test'
+  ...
+# Subtest: a protected patient who waits also ages: a 20-minute PWD passes a new Senior
+ok 38 - a protected patient who waits also ages: a 20-minute PWD passes a new Senior
+  ---
+  duration_ms: 0.3642
+  type: 'test'
+  ...
+# Subtest: aging updates over time without changing stored data
+ok 39 - aging updates over time without changing stored data
+  ---
+  duration_ms: 0.7293
+  type: 'test'
+  ...
+# Subtest: doctor queues are ranked separately: aging in one queue never reorders another
+ok 40 - doctor queues are ranked separately: aging in one queue never reorders another
+  ---
+  duration_ms: 0.914
+  type: 'test'
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 850.2036
+
+Exit: 0

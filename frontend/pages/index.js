@@ -1,3 +1,4 @@
+import QueuePriorityBadge from "../components/QueuePriorityBadge";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -35,7 +36,6 @@ import {
   queueDoctorName,
   queuePageKey,
   queueRequestedPage,
-  queuePriorityClass,
   queueStatusClass,
   QUEUE_AGING_BADGE_CLASS,
   WPS_AGING_HEADER_LABEL,
@@ -1660,7 +1660,7 @@ export default function HomePage() {
                       <th className="px-2 py-2 text-xs font-semibold brand-text-muted uppercase tracking-wide text-center">
                         Priority
                         {wpsAging && (
-                          <span data-wps-aging-on title={WPS_AGING_HEADER_TITLE} className={`ml-1 inline-block px-1.5 py-0.5 rounded-full text-[10px] normal-case tracking-normal ${QUEUE_AGING_BADGE_CLASS}`}>
+                          <span data-wps-aging-on title={WPS_AGING_HEADER_TITLE} className={`ml-1 inline-block max-w-full break-words px-1.5 py-0.5 rounded-full text-[10px] normal-case tracking-normal ${QUEUE_AGING_BADGE_CLASS}`}>
                             {WPS_AGING_HEADER_LABEL}
                           </span>
                         )}
@@ -1744,13 +1744,7 @@ export default function HomePage() {
                             <span className={`px-1.5 py-0.5 text-[10px] ${QUEUE_SERVICE_BADGE_CLASS}`} title={patient.service_type}>{serviceName(patient.service_type)}</span>
                           </td>
                           <td className="px-2 py-2 text-center">
-                            {queuePriorityClass(patient.priority_score) ? (
-                              <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${queuePriorityClass(patient.priority_score)}`}>
-                                <i className="fas fa-star" /> {patient.priority_score}
-                              </span>
-                            ) : (
-                              <span className="brand-text-muted text-[10px]">—</span>
-                            )}
+                            <QueuePriorityBadge row={patient} />
                             {queueAgingBonus(patient) > 0 && (
                               <span data-aging-bonus={queueAgingBonus(patient)} title={queueAgingTitle(patient)} className={`ml-1 inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full ${QUEUE_AGING_BADGE_CLASS}`}>
                                 <i className="fas fa-hourglass-half" /> +{queueAgingBonus(patient)}

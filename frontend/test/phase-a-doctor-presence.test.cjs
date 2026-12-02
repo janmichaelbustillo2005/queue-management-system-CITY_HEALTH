@@ -1,3 +1,4 @@
+const { loadQueuePriority } = require("./queue-priority-module.cjs");
 const { before, test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -63,7 +64,7 @@ async function harness(options = {}) {
   const settings = { autoRefresh: false, refreshInterval: 5, showCompleted: true, maxQueues: 100,
     doctor1Online: true, doctor2Online: true, doctor3Online: true, ...options.settings };
   const router = { isReady: true, query: { section: "queue" }, push() {} };
-  const jsx = (type, props) => ({ type, props: props || {} });
+  const jsx = (type, props) => type?.name === "QueuePriorityBadge" ? type(props) : ({ type, props: props || {} });
   const react = {
     useMemo(callback) { cursor++; return callback(); },
     useState(initial) {
@@ -124,6 +125,7 @@ async function harness(options = {}) {
       } };
       if (isServicesModule(name)) return loadServices();
       if (isResidencyModule(name)) return loadResidency();
+      if (name.endsWith("/QueuePriorityBadge")) return loadQueuePriority();
       if (isQueueViewModule(name)) return loadQueueView();
       throw new Error(`Unexpected dependency: ${name}`);
     }

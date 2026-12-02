@@ -117,5 +117,7 @@ test("WPS-A: the aging bonus is the backend's effective_priority minus the store
   assert.equal(q.queueAgingBonus(row({ priority_score: 4 })), 0, "no effective_priority, no bonus");
   assert.equal(q.queueAgingBonus(row({ status: "serving", priority_score: 1, effective_priority: 3 })), 0);
   assert.equal(q.queueAgingTitle(row({ priority_score: 2, effective_priority: 3 })),
-    "Aging bonus +1 (waited 10+ minutes). Ranked as 2 + 1 = 3.");
+    "Waiting Time Bonus +1: The patient's queue priority has increased by 1 point based on their waiting time. Ranked as 2 + 1 = 3.");
+  assert.equal(q.queueAgingTitle(row({ priority_score: 2, effective_priority: 4 })),
+    "Waiting Time Bonus +2: The patient's queue priority has increased by 2 points based on their waiting time. Ranked as 2 + 2 = 4.");
 });

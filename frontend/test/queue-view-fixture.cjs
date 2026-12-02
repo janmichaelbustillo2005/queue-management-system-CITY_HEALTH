@@ -34,9 +34,9 @@ const date = (value) => new Date(value).toLocaleDateString();
 // Expected non-action cells, whitespace removed (icons render no text).
 const EXPECTED = {
   "OB-043": { queue: "OB-043", patient: squash(`Test Registered ${date("2026-11-10T04:22:00Z")} Female ${date("1990-05-01")} Barangay 1, Test City`),
-    doctor: "Doctor2", service: "Maternity", priority: "3", status: "cancelled", time: new Date("2026-11-10T04:22:00Z").toLocaleTimeString() },
+    doctor: "Doctor2", service: "Maternity", priority: "SCORE\u00b73", status: "cancelled", time: new Date("2026-11-10T04:22:00Z").toLocaleTimeString() },
   "GP-007": { queue: "GP-007", patient: squash(`Waiting Person Registered ${date("2026-11-10T01:05:00Z")} Male ${date("1950-01-02")} 9123456789 PH-0001 Barangay 2, Test City`),
-    doctor: "Doctor1", service: "General Consultation", priority: "4", status: "waiting", time: new Date("2026-11-10T01:05:00Z").toLocaleTimeString() },
+    doctor: "Doctor1", service: "General Consultation", priority: "SCORE\u00b74", status: "waiting", time: new Date("2026-11-10T01:05:00Z").toLocaleTimeString() },
   "GP-008": { queue: "GP-008", patient: squash(`Serving Person Registered ${date("2026-11-10T01:00:00Z")}`),
     doctor: "Doctor1", service: "General Consultation", priority: "—", status: "serving", time: new Date("2026-11-10T01:00:00Z").toLocaleTimeString() }
 };

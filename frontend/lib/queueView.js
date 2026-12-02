@@ -137,6 +137,25 @@ export function queuePriorityClass(score) {
   return null;
 }
 
+const PRIORITY_CATEGORIES = ["senior", "pwd", "pregnant", "indigenous", "solo_parent"];
+
+export const isPriorityClassified = (row) => Array.isArray(row?.vulnerability_flags) &&
+  row.vulnerability_flags.some((flag) => PRIORITY_CATEGORIES.includes(flag));
+
+export function queuePriorityTitle(row) {
+  const lines = [isPriorityClassified(row) ? "Priority classification recorded." : "No priority classification recorded."];
+  if (row?.priority_score != null && Number.isFinite(Number(row.priority_score))) {
+    lines.push(`Original Priority Score: ${row.priority_score}`);
+    lines.push("Original score uses the existing classification weights; multiple classifications are added. Regular patients have a base score of 1.");
+  }
+  if (row?.status === "waiting" && row.effective_priority != null && Number.isFinite(Number(row.effective_priority))) {
+    lines.push(`Waiting Time Bonus: +${queueAgingBonus(row)}`);
+    lines.push(`Effective Priority Score: ${row.effective_priority}`);
+    lines.push("When Waiting Time Adjustment is active, waiting adds 1 point per full 10 minutes, up to 2 points. Queue ordering uses the effective score.");
+  }
+  return lines.join("\n");
+}
+
 // WPS-A aging, as the backend reports it on GET /queue: `wps.aging` says whether aging is on, and
 // each waiting visit's `effective_priority` is its rank key at read time. The bonus shown is the
 // difference from the stored score (0 to +2); the screens never compute aging themselves.
@@ -149,12 +168,12 @@ export function queueAgingBonus(row) {
 }
 
 export const QUEUE_AGING_BADGE_CLASS = "bg-violet-100 text-violet-800";
-export const WPS_AGING_HEADER_LABEL = "Aging on";
-export const WPS_AGING_HEADER_TITLE = "WPS-A aging is on: a waiting patient gains +1 priority for every full 10 minutes since registration, at most +2.";
+export const WPS_AGING_HEADER_LABEL = "Waiting Time Adjustment Active";
+export const WPS_AGING_HEADER_TITLE = "Waiting Time Adjustment Active: a waiting patient gains 1 priority point for every full 10 minutes since registration, up to 2 points.";
 
 export function queueAgingTitle(row) {
   const bonus = queueAgingBonus(row);
-  return `Aging bonus +${bonus} (waited ${bonus * 10}+ minutes). Ranked as ${Number(row.priority_score) || 0} + ${bonus} = ${Number(row.effective_priority)}.`;
+  return `Waiting Time Bonus +${bonus}: The patient's queue priority has increased by ${bonus} ${bonus === 1 ? "point" : "points"} based on their waiting time. Ranked as ${Number(row.priority_score) || 0} + ${bonus} = ${Number(row.effective_priority)}.`;
 }
 
 // The status choices both pages offer after their own default view.

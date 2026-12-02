@@ -1,0 +1,46 @@
+const fs=require('fs'),crypto=require('crypto');const {session}=require('./objective4-session.cjs');
+(async()=>{const s=await session('recovery');const {page,capture,base}=s;const evidence={at:new Date().toISOString(),environment:'Isolated PGlite with real PHPMailer delivery to authorized inbox'};
+try{
+ await page.goto(base+'/login',{waitUntil:'domcontentloaded'});await page.getByRole('link',{name:'Forgot Password?',exact:true}).waitFor();
+ await capture('05_Forgot_Password/01_Forgot_Password_Link.png','Login page providing the existing Forgot Password link.',{role:'Unauthenticated'});
+ await page.getByRole('link',{name:'Forgot Password?',exact:true}).click();await page.getByRole('heading',{name:'Forgot Password?',exact:true}).waitFor();
+ await capture('05_Forgot_Password/02_Recovery_Email_Form.png','Email-based account recovery form.',{role:'Unauthenticated'});
+ const recipient=JSON.parse(fs.readFileSync(s.privateDir+'/recipient.local.json')).recipient;
+ await page.getByLabel('Email Address',{exact:true}).fill(recipient);
+ await capture('05_Forgot_Password/03_Recovery_Email_Completed_Form.png','Completed authorized recovery email form; private recipient address redacted.',{role:'Unauthenticated',mask:[page.getByLabel('Email Address',{exact:true})]});
+ const request=page.waitForResponse(r=>r.url().endsWith('/auth/recovery/request'));
+ await page.getByRole('button',{name:'Send OTP',exact:true}).click();const result=await(await request).json();
+ evidence.requestAccepted=result.success===true;evidence.challengeReturned=/^[a-f0-9-]{36}$/i.test(result.challenge_id||'');
+ if(!result.success||!evidence.challengeReturned)throw Error('Recovery request failed: '+result.message);
+ // Challenge values remain private. Verify UI retention by comparing actual verify payload later.
+ const challenge=result.challenge_id;
+ await page.getByRole('heading',{name:'Verify OTP',exact:true}).waitFor();
+ await capture('05_Forgot_Password/04_Successful_OTP_Request.png','Application acknowledgement of the OTP request; actual receipt is documented separately.',{role:'Unauthenticated',status:'Real recovery request accepted with challenge identifier. Email receipt alone establishes delivery.'});
+ await capture('05_Forgot_Password/05_OTP_Verification_Form.png','Existing six-digit OTP verification interface with secret code field empty.',{role:'Unauthenticated'});
+ await capture('05_Forgot_Password/06_Resend_OTP_Cooldown.png','Resend OTP disabled during the existing countdown.',{role:'Unauthenticated'});
+ console.log('OTP_REQUESTED; awaiting the actual inbox code through a private local file.');
+ await page.getByRole('button',{name:"Didn't receive the code? Resend OTP",exact:true}).waitFor({timeout:70000});
+ await capture('05_Forgot_Password/07_Resend_OTP_Available.png','Resend OTP becomes available after the actual cooldown elapses.',{role:'Unauthenticated'});
+ const otpFile=s.privateDir+'/received-otp.local.json';const deadline=Date.now()+180000;
+ while(!fs.existsSync(otpFile)&&Date.now()<deadline)await new Promise(r=>setTimeout(r,500));
+ if(!fs.existsSync(otpFile))throw Error('Actual received OTP unavailable; no code read from database or mailer.');
+ const received=JSON.parse(fs.readFileSync(otpFile));if(!/^\d{6}$/.test(received.code))throw Error('Invalid private inbox code');
+ await page.getByLabel('Verification code',{exact:true}).fill(received.code);
+ const verification=page.waitForResponse(r=>r.url().endsWith('/auth/recovery/verify'));
+ await page.getByRole('button',{name:'Verify OTP',exact:true}).click();const verifyResponse=await verification,verified=await verifyResponse.json();
+ evidence.challengeRetained=verifyResponse.request().postDataJSON().challenge_id===challenge;evidence.otpVerified=verified.success===true;
+ if(!verified.success)throw Error('Received OTP verification failed');
+ await page.getByRole('heading',{name:'Create New Password',exact:true}).waitFor();
+ await capture('05_Forgot_Password/08_Successful_OTP_Verification.png','New-password step reached after actual verification of the received OTP.',{role:'Unauthenticated',status:'OTP verification API succeeded and retained the original recovery challenge; this interface has no separate OTP success toast.'});
+ const next='Synthetic-'+crypto.randomBytes(18).toString('base64url');await page.getByLabel('New Password',{exact:true}).fill(next);await page.getByLabel('Confirm New Password',{exact:true}).fill(next);
+ await capture('05_Forgot_Password/09_New_Password_Form.png','Completed new-password and confirmation form after successful OTP verification; passwords masked.',{role:'Unauthenticated'});
+ const reset=page.waitForResponse(r=>r.url().endsWith('/auth/recovery/reset'));await page.getByRole('button',{name:'Reset Password',exact:true}).click();const resetResult=await(await reset).json();evidence.reset=resetResult.success===true;
+ if(!resetResult.success)throw Error('Actual recovery reset failed');
+ const accountFile=s.privateDir+'/accounts.local.json',accounts=JSON.parse(fs.readFileSync(accountFile));accounts.admin1=next;fs.writeFileSync(accountFile,JSON.stringify(accounts));
+ await page.getByRole('heading',{name:'Password reset',exact:true}).waitFor();
+ await capture('05_Forgot_Password/10_Successful_Password_Reset.png','Actual successful email-recovery password reset notification.',{role:'Unauthenticated'});
+ await page.getByRole('link',{name:'Back to Login',exact:true}).click();await s.login('admin1',next);await page.waitForURL('**/admin1');await page.getByText('My Queue Management',{exact:true}).waitFor();
+ await capture('05_Forgot_Password/11_Successful_Login_After_Recovery.png','Doctor dashboard accessed by signing in with the password created through actual email recovery.',{role:'Doctor 1 (synthetic admin1)'});
+ evidence.loginAfterRecovery=true;console.log('RECOVERY_COMPLETE');
+}catch(e){evidence.blocker=e.message;console.error(e.message)}finally{await s.close();fs.writeFileSync(s.root+'/SS/10_Testing_Results/objective4-recovery-verification.json',JSON.stringify(evidence,null,2));}
+})().catch(e=>{console.error(e.message);process.exitCode=1});

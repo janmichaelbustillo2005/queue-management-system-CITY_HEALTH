@@ -5,7 +5,7 @@ const bcrypt = require("bcryptjs");
 const env = require("../config/env");
 const { authenticateToken, optionalAuthToken } = require("../middleware/auth");
 const { deliver } = require("../services/recoveryMailService");
-const { verifyAccountPassword } = require("../services/queueService");
+const { verifyAccountPassword, verifyCurrentAccountPassword } = require("../services/queueService");
 const { validateNewPassword } = require("../lib/passwordPolicy");
 const router = express.Router();
 
@@ -32,12 +32,19 @@ function ready(req, res, next) {
   return next();
 }
 router.post("/auth/recovery/request", ready, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  const challengeId = crypto.randomUUID();
   try {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
-    if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) await sendCode(await rpc("request_staff_recovery", { p_email: email }), "password_recovery");
+    if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) {
+      const row = await rpc("request_staff_recovery", { p_email: email });
+      if (row?.challenge_id && row.recipient) {
+        await sendCode(row, "password_recovery");
+        return res.json({ success: true, challenge_id: String(row.challenge_id), cooldown: 60, message: generic });
+      }
+    }
   } catch (error) { console.error("[recovery] request failed"); if (error.statusCode === 503) return res.status(503).json({ success: false, message: "Recovery service is temporarily unavailable." }); }
-  res.setHeader("Cache-Control", "no-store");
-  res.json({ success: true, message: generic });
+  return res.json({ success: true, challenge_id: challengeId, cooldown: 60, message: generic });
 });
 router.post("/auth/recovery/verify", ready, async (req, res) => {
   try {
@@ -52,12 +59,14 @@ router.post("/auth/recovery/verify", ready, async (req, res) => {
   } catch (_error) { return res.status(400).json({ success: false, message: "The code is invalid or expired." }); }
 });
 router.post("/auth/recovery/resend", ready, async (req, res) => {
-  try {
-    const row = await rpc("resend_staff_recovery_code", { p_challenge_id: req.body?.challenge_id, p_purpose: "password_recovery", p_user_id_num: null });
-    await sendCode(row, "password_recovery");
-  } catch (_error) { /* Generic response covers unknown accounts, invalid challenges, and cooldowns. */ }
   res.setHeader("Cache-Control", "no-store");
-  return res.json({ success: true, message: generic, cooldown: 60 });
+  const challengeId = String(req.body?.challenge_id || "");
+  const responseId = /^[a-f0-9-]{36}$/iu.test(challengeId) ? challengeId : crypto.randomUUID();
+  try {
+    const row = await rpc("resend_staff_recovery_code", { p_challenge_id: challengeId, p_purpose: "password_recovery", p_user_id_num: null });
+    if (row?.challenge_id && row.recipient) await sendCode(row, "password_recovery");
+  } catch (_error) { /* Generic response covers unknown accounts, invalid challenges, and cooldowns. */ }
+  return res.json({ success: true, challenge_id: responseId, message: generic, cooldown: 60 });
 });
 router.post("/auth/recovery/reset", ready, optionalAuthToken, async (req, res) => {
   try {
@@ -74,7 +83,7 @@ router.post("/account/recovery-email/request", ready, authenticateToken, async (
   try {
     const email = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email) || email.length > 254) return res.status(400).json({ success: false, field: "email", message: "Enter a valid email address." });
-    if (!(await verifyAccountPassword(req.authSession.id_num, req.body?.current_password))) return res.status(400).json({ success: false, field: "current_password", message: "Current password is incorrect." });
+    if (!(await verifyCurrentAccountPassword(req.authSession.id_num, req.body?.current_password))) return res.status(400).json({ success: false, field: "current_password", message: "Current password is incorrect." });
     const result = await rpc("request_staff_email_verification", { p_user_id_num: req.authSession.id_num, p_email: email, p_current_password: req.body?.current_password });
     await sendCode(result, "email_verification", email);
     return res.json({ success: true, challenge_id: result?.challenge_id || null, status: "Verification Pending" });
@@ -97,7 +106,7 @@ router.post("/account/recovery-email/resend", ready, authenticateToken, async (r
   try {
     const row = await rpc("resend_staff_recovery_code", { p_challenge_id: req.body?.challenge_id, p_purpose: "email_verification", p_user_id_num: req.authSession.id_num });
     await sendCode(row, "email_verification");
-    return res.json({ success: true, cooldown: 60 });
+    return res.json({ success: true, challenge_id: String(row?.challenge_id || req.body?.challenge_id || crypto.randomUUID()), cooldown: 60 });
   } catch (error) { return res.status(error.statusCode || 429).json({ success: false, message: error.message }); }
 });
 module.exports = router;

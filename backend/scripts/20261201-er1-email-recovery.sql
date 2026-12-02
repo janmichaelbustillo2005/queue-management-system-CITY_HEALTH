@@ -89,8 +89,8 @@ END $$;
 CREATE OR REPLACE FUNCTION public.issue_staff_recovery_code(p_challenge_id UUID,p_otp_hash TEXT)
 RETURNS BOOLEAN LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
 BEGIN
- UPDATE public.staff_recovery_challenges SET otp_hash=p_otp_hash,expires_at=now()+interval '5 minutes',attempts=0
- WHERE challenge_id=p_challenge_id AND consumed_at IS NULL AND invalidated_at IS NULL AND sends<=5;
+ UPDATE public.staff_recovery_challenges SET otp_hash=p_otp_hash,expires_at=now()+interval '5 minutes'
+ WHERE challenge_id=p_challenge_id AND consumed_at IS NULL AND invalidated_at IS NULL AND sends<=5 AND attempts<5;
  RETURN FOUND;
 END $$;
 
@@ -141,7 +141,7 @@ BEGIN
  IF NOT FOUND THEN RAISE EXCEPTION 'Account unavailable' USING ERRCODE='42501'; END IF;
  PERFORM public.revoke_staff_user_sessions(g.user_id_num);
  UPDATE public.staff_password_reset_grants SET consumed_at=now() WHERE grant_hash=p_grant_hash;
- UPDATE public.staff_recovery_challenges SET invalidated_at=now() WHERE user_id_num=g.user_id_num AND invalidated_at IS NULL;
+ UPDATE public.staff_recovery_challenges AS c SET invalidated_at=now() WHERE c.user_id_num=g.user_id_num AND c.invalidated_at IS NULL;
  INSERT INTO public.staff_recovery_audit(user_id_num,event,result) VALUES(g.user_id_num,'password_recovery','success');
  RETURN QUERY SELECT g.user_id_num;
 END $$;

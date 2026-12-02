@@ -1,5 +1,21 @@
 # Implementation audit — manuscript revision 18
 
+## Approved follow-up — 2 December 2026
+
+After the read-only pre-implementation audit, the user approved source, targeted test, and documentation changes. Production migrations, synthetic inserts, and hosted writes remain unapproved and were not executed. The root working copy was clean before these edits.
+
+Source changes return the existing `challenge_id` contract with an opaque UUID for eligible and ineligible recovery requests, add resend cooldown UI, and add per-IP limits to recovery request, verify, and resend endpoints. ER1 issuance preserves prior verification attempts and refuses code issuance once the five-attempt ceiling is reached. Email enrollment now verifies the signed-in account's password regardless of staff role; the separate Superadmin reset-password check remains role restricted. Current-day serving records now have a distinct `currently_serving` outcome in the Unserved report, matching Doctor Analytics, and are not counted as finalized unserved visits.
+
+Verification: frontend suite **597/597 passed**. Backend suite: first run **842 passed, 3 failed, 1 skipped of 846 tests**; two failures are pre-existing missing canonical SQL dependencies, and one was the intentionally changed classifier expectation, corrected afterward. PHP mailer checks: **18/18 environment assertions** and **126/126 offline MIME/branding assertions**; neither contacted SMTP. A clean backend rerun after correcting the classifier expectation remains required. The local demo database was offline, PGlite and local PostgreSQL runtimes were unavailable, and production migrations and end-to-end email recovery were not tested. Existing screenshot evidence was not replaced or augmented.
+
+## Approved completion work — 2 December 2026
+
+The two test-blocking migration files were restored byte-for-byte from the parent of `ffd845c` (SHA-256 recorded in `10_Testing_Results/restored-sql-files-report.md`). Five additional historical SQL files are restored because the installation-verification test reads them, and two shared-dispatch scripts plus F5 are restored because other test/source dependencies require them. No migration was executed by restoring these source files.
+
+Front Desk Priority now receives 18% of the existing fixed table width, allocated from neighboring columns, and remains within the existing 100% colgroup. The signed-in recovery-email enrollment form now has a resend control with the backend's existing 60-second cooldown and keeps its Cancel action. The forgot-password resend/countdown and reporting alignment from the previously approved work remain in place.
+
+Fresh verification on 2 December 2026: frontend **597 passed / 597**, backend **845 passed, 0 failed, 6 skipped / 851**, and the frontend webpack production build completed successfully. The six skipped tests require local PostgreSQL or PGlite. No SMTP send/receipt, hosted verification, fresh browser screenshot, isolated migration rehearsal, or database transaction acceptance was possible in this environment. The isolated demo's local Supabase and Docker/PostgreSQL were unavailable. Production AR1, PM1, and ER1 remain unapplied. AR1 preflight still depends on Phase A and `account_cancellation_requests`; the configured Supabase lacks AR1/PM1/ER1 objects. Full migration readiness and rollback compatibility need a working isolated rehearsal before production approval; see [migration readiness](10_Testing_Results/migration-readiness.md).
+
 Audit date: **2 December 2026, Asia/Manila**. Repository: `C:\xampp\htdocs\queue-management-system-CITY_HEALTH`. Branch `main`; HEAD `076fd93f4423db6daebe5344152a5837bbb63179`; existing uncommitted changes present. Scope: the **13 major requirements** in the requested implementation matrix, with subrequirements reviewed below.
 
 No application functionality, scheduling weights, test expectations, production configuration, database migration, staff credential, patient record or manuscript was changed. No commit, push, merge or deployment was performed. Only SS audit artifacts and temporary isolated test state were created.

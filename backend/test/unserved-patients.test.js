@@ -24,7 +24,9 @@ test("classifies pending, confirmed, called, cancelled and incomplete visits fro
 
 test("today's active visits remain provisional and started visits stay distinct", () => {
   assert.equal(classify(row(), bounds, observed, true).classification, "currently_waiting");
-  assert.equal(classify(row({ status: "serving", confirmed_at: instant("08:10"), called_at: instant("08:20"), consultation_started_at: instant("08:30") }), bounds, observed, true).classification, "incomplete_consultation");
+  assert.equal(classify(row({ status: "serving", confirmed_at: instant("08:10"), called_at: instant("08:20") }), bounds, observed, true).classification, "currently_serving");
+  assert.equal(classify(row({ status: "serving", confirmed_at: instant("08:10"), called_at: instant("08:20"), consultation_started_at: instant("08:30") }), bounds, observed, true).classification, "currently_serving");
+  assert.equal(classify(row({ status: "serving", confirmed_at: instant("08:10"), called_at: instant("08:20"), consultation_started_at: instant("08:30") }), bounds, observed, true).classification, "currently_serving");
 });
 
 test("cross-day completions and contradictory or missing outcome timestamps stay undetermined", () => {

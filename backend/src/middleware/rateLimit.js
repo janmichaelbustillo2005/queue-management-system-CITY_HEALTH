@@ -85,4 +85,12 @@ const addressSearchLimiter = rateLimit({
   handler: limitResponse("Map search is busy right now. Choose the barangay from the list, or enter the address manually.")
 });
 
-module.exports = { loginLimiter, passwordVerificationLimiter, registrationLimiter, registeringAccount, addressSearchLimiter };
+const recoveryRequestLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false,
+  handler: limitResponse("Too many recovery requests. Wait 15 minutes and try again.") });
+const recoveryVerificationLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false,
+  handler: limitResponse("Too many verification attempts. Wait 15 minutes and try again.") });
+const recoveryResendLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false,
+  handler: limitResponse("Too many resend requests. Wait 15 minutes and try again.") });
+
+module.exports = { loginLimiter, passwordVerificationLimiter, registrationLimiter, registeringAccount, addressSearchLimiter,
+  recoveryRequestLimiter, recoveryVerificationLimiter, recoveryResendLimiter };

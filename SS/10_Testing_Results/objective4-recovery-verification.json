@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-02T11:09:39.582Z",
+  "environment": "Isolated PGlite with real PHPMailer delivery to authorized inbox",
+  "requestAccepted": true,
+  "challengeReturned": true,
+  "blocker": "locator.waitFor: Timeout 70000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Didn\\'t receive the code? Resend OTP', exact: true }) to be visible\u001b[22m\n"
+}

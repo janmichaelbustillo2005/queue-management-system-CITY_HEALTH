@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import styles from "../styles/login.module.css";
@@ -15,6 +15,13 @@ export default function ForgotPasswordPage() {
   const [confirmation, setConfirmation] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+
+  useEffect(() => {
+    if (cooldown <= 0) return undefined;
+    const timer = setTimeout(() => setCooldown(value => Math.max(0, value - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
   async function submit(event) {
     event.preventDefault();
@@ -24,7 +31,8 @@ export default function ForgotPasswordPage() {
     try {
       if (step === "email") {
         result = await request("/auth/recovery/request", { method: "POST", authToken: null, body: JSON.stringify({ email: email.trim() }) });
-        if (result.success) { setChallenge(result.challenge_id || ""); setMessage(result.message); setStep("code"); }
+        if (result.success && /^[a-f0-9-]{36}$/iu.test(result.challenge_id || "")) { setChallenge(result.challenge_id); setCooldown(result.cooldown || 60); setMessage(result.message); setStep("code"); }
+        else if (result.success) setMessage("Recovery is temporarily unavailable. Please try again.");
         else setMessage(result.message || result.error || "Recovery is temporarily unavailable.");
       } else if (step === "code") {
         result = await request("/auth/recovery/verify", { method: "POST", authToken: null, body: JSON.stringify({ challenge_id: challenge, code }) });
@@ -37,6 +45,14 @@ export default function ForgotPasswordPage() {
       }
     } catch (_error) { setMessage("Recovery is temporarily unavailable."); }
     finally { setBusy(false); }
+  }
+  async function resend() {
+    if (busy || cooldown > 0 || !challenge) return;
+    setBusy(true); setMessage("");
+    const result = await request("/auth/recovery/resend", { method: "POST", authToken: null, body: JSON.stringify({ challenge_id: challenge }) });
+    setBusy(false);
+    if (result.success) { setChallenge(result.challenge_id || challenge); setCooldown(result.cooldown || 60); setCode(""); setMessage(result.message || "If the email address is associated with an eligible account, a verification code will be sent."); }
+    else setMessage(result.message || result.error || "Recovery is temporarily unavailable.");
   }
   const titles = { email: "Forgot Password?", code: "Verify OTP", password: "Create New Password", complete: "Password reset" };
   return <><Head><title>{titles[step]} | {OFFICE_IDENTITY.fullName}</title></Head>
@@ -51,6 +67,9 @@ export default function ForgotPasswordPage() {
           {step === "password" ? <><label className="block text-sm font-semibold brand-text">New Password<input required type="password" autoComplete="new-password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} className="mt-1 w-full px-4 py-2 rounded-lg border brand-border" /></label><label className="block text-sm font-semibold brand-text">Confirm New Password<input required type="password" autoComplete="new-password" value={confirmation} onChange={e => setConfirmation(e.target.value)} className="mt-1 w-full px-4 py-2 rounded-lg border brand-border" /></label></> : null}
           <button disabled={busy} className="w-full px-4 py-3 rounded-lg brand-button font-semibold disabled:opacity-60">{busy ? "Please wait…" : step === "email" ? "Send OTP" : step === "code" ? "Verify OTP" : "Reset Password"}</button>
         </form> : null}
+        {step === "code" ? <button type="button" onClick={resend} disabled={busy || cooldown > 0} className="mt-3 text-sm brand-text-primary disabled:opacity-60">
+          {busy ? "Sending…" : cooldown > 0 ? `Resend OTP in ${cooldown}s` : "Didn't receive the code? Resend OTP"}
+        </button> : null}
         <p className="mt-4 text-sm"><Link href="/login" className="brand-text-primary">Back to Login</Link></p>
       </section>
     </main>

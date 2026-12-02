@@ -1,0 +1,252 @@
+{
+  "environment": "Disposable in-memory PGlite only",
+  "today": "2026-12-02",
+  "yesterday": "2026-12-01",
+  "rows": [
+    {
+      "id": 1,
+      "queue_number": "S11-1",
+      "status": "completed"
+    },
+    {
+      "id": 2,
+      "queue_number": "S11-2",
+      "status": "completed"
+    },
+    {
+      "id": 3,
+      "queue_number": "S11-3",
+      "status": "completed"
+    },
+    {
+      "id": 4,
+      "queue_number": "S11-4",
+      "status": "waiting"
+    },
+    {
+      "id": 5,
+      "queue_number": "S11-5",
+      "status": "waiting"
+    },
+    {
+      "id": 6,
+      "queue_number": "S12-1",
+      "status": "completed"
+    },
+    {
+      "id": 7,
+      "queue_number": "S12-2",
+      "status": "completed"
+    },
+    {
+      "id": 8,
+      "queue_number": "S12-3",
+      "status": "completed"
+    },
+    {
+      "id": 9,
+      "queue_number": "S12-4",
+      "status": "waiting"
+    },
+    {
+      "id": 10,
+      "queue_number": "S12-5",
+      "status": "waiting"
+    },
+    {
+      "id": 11,
+      "queue_number": "S13-1",
+      "status": "completed"
+    },
+    {
+      "id": 12,
+      "queue_number": "S13-2",
+      "status": "completed"
+    },
+    {
+      "id": 13,
+      "queue_number": "S13-3",
+      "status": "completed"
+    },
+    {
+      "id": 14,
+      "queue_number": "S13-4",
+      "status": "waiting"
+    },
+    {
+      "id": 15,
+      "queue_number": "S13-5",
+      "status": "waiting"
+    },
+    {
+      "id": 16,
+      "queue_number": "S21-1",
+      "status": "completed"
+    },
+    {
+      "id": 17,
+      "queue_number": "S21-2",
+      "status": "completed"
+    },
+    {
+      "id": 18,
+      "queue_number": "S21-3",
+      "status": "completed"
+    },
+    {
+      "id": 19,
+      "queue_number": "S21-4",
+      "status": "waiting"
+    },
+    {
+      "id": 20,
+      "queue_number": "S21-5",
+      "status": "waiting"
+    },
+    {
+      "id": 21,
+      "queue_number": "S22-1",
+      "status": "completed"
+    },
+    {
+      "id": 22,
+      "queue_number": "S22-2",
+      "status": "completed"
+    },
+    {
+      "id": 23,
+      "queue_number": "S22-3",
+      "status": "completed"
+    },
+    {
+      "id": 24,
+      "queue_number": "S22-4",
+      "status": "waiting"
+    },
+    {
+      "id": 25,
+      "queue_number": "S22-5",
+      "status": "waiting"
+    },
+    {
+      "id": 26,
+      "queue_number": "S23-1",
+      "status": "completed"
+    },
+    {
+      "id": 27,
+      "queue_number": "S23-2",
+      "status": "completed"
+    },
+    {
+      "id": 28,
+      "queue_number": "S23-3",
+      "status": "completed"
+    },
+    {
+      "id": 29,
+      "queue_number": "S23-4",
+      "status": "waiting"
+    },
+    {
+      "id": 30,
+      "queue_number": "S23-5",
+      "status": "waiting"
+    },
+    {
+      "id": 31,
+      "queue_number": "S31-1",
+      "status": "completed"
+    },
+    {
+      "id": 32,
+      "queue_number": "S31-2",
+      "status": "completed"
+    },
+    {
+      "id": 33,
+      "queue_number": "S31-3",
+      "status": "completed"
+    },
+    {
+      "id": 34,
+      "queue_number": "S31-4",
+      "status": "waiting"
+    },
+    {
+      "id": 35,
+      "queue_number": "S31-5",
+      "status": "waiting"
+    },
+    {
+      "id": 36,
+      "queue_number": "S32-1",
+      "status": "completed"
+    },
+    {
+      "id": 37,
+      "queue_number": "S32-2",
+      "status": "completed"
+    },
+    {
+      "id": 38,
+      "queue_number": "S32-3",
+      "status": "completed"
+    },
+    {
+      "id": 39,
+      "queue_number": "S32-4",
+      "status": "waiting"
+    },
+    {
+      "id": 40,
+      "queue_number": "S32-5",
+      "status": "waiting"
+    },
+    {
+      "id": 41,
+      "queue_number": "S33-1",
+      "status": "completed"
+    },
+    {
+      "id": 42,
+      "queue_number": "S33-2",
+      "status": "completed"
+    },
+    {
+      "id": 43,
+      "queue_number": "S33-3",
+      "status": "completed"
+    },
+    {
+      "id": 44,
+      "queue_number": "S33-4",
+      "status": "waiting"
+    },
+    {
+      "id": 45,
+      "queue_number": "S33-5",
+      "status": "waiting"
+    },
+    {
+      "id": 46,
+      "queue_number": "SYN-1",
+      "status": "waiting"
+    },
+    {
+      "id": 47,
+      "queue_number": "SYN-2",
+      "status": "waiting"
+    },
+    {
+      "id": 48,
+      "queue_number": "SYN-3",
+      "status": "waiting"
+    },
+    {
+      "id": 49,
+      "queue_number": "SYN-4",
+      "status": "waiting"
+    }
+  ]
+}

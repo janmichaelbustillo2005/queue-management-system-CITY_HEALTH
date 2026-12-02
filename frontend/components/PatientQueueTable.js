@@ -78,7 +78,7 @@ function buildSharedQueue(queueRows) {
   return (queueRows ?? []).filter((row) => isUnassigned(row) && row.status === "waiting").sort(compareQueue);
 }
 
-const COLUMN_WIDTHS = ["9%", "20%", "12%", "14%", "8%", "10%", "9%", "18%"];
+const COLUMN_WIDTHS = ["8%", "18%", "11%", "12%", "18%", "9%", "8%", "16%"];
 
 export default function PatientQueueTable({
   doctors,

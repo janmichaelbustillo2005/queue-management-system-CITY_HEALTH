@@ -135,7 +135,9 @@ function createPgRestClient(pool, { onRequest } = {}) {
       const values = keys.map((key) => param(args[key]));
       if (fn.void) { await pool.query(`SELECT ${call}`, values); return { data: null, error: null }; }
       if (fn.set) {
-        const { rows } = await pool.query(`SELECT to_jsonb(r) AS value FROM ${call} AS r`, values);
+        // A one-column RETURNS TABLE must remain an object, as PostgREST returns it.
+        // A bare function alias resolves to the scalar value for that signature.
+        const { rows } = await pool.query(`SELECT to_jsonb(r) AS value FROM (SELECT * FROM ${call}) AS r`, values);
         return { data: rows.map((row) => row.value), error: null };
       }
       const { rows: [row] } = await pool.query(`SELECT to_jsonb(${call}) AS value`, values);

@@ -1,5 +1,9 @@
 # Screenshot inventory — revision 18 audit
 
+Approved follow-up source changes were made 2 December 2026. Existing captures were preserved; no new captures were taken because the authenticated application backend and isolated local demo database were unavailable. The existing screenshots do not demonstrate the follow-up behavior. See [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md) and [test-summary.md](10_Testing_Results/test-summary.md) for verified source and suite results.
+
+The approved Front Desk Priority width change has no new screenshot: the localhost frontend's configured API is unavailable and the existing browser fixture mocks application data. Password recovery still lacks verified database/email delivery. Existing captures are retained without relabeling them as evidence of these changes. No new screenshot was captured during this run.
+
 Audit date: 2 December 2026, Asia/Manila. **22 of 40 requested screenshots captured; 18 unavailable.**
 
 ## Evidence conditions

@@ -3,11 +3,11 @@ const env = require("../config/env");
 
 const ZONE = "Asia/Manila";
 const PAGE_SIZE = 500;
-const CLASSIFICATIONS = Object.freeze(["not_confirmed", "not_called", "consultation_not_started", "cancelled_before_consultation", "incomplete_consultation", "completed", "currently_waiting", "undetermined"]);
+const CLASSIFICATIONS = Object.freeze(["not_confirmed", "not_called", "consultation_not_started", "cancelled_before_consultation", "incomplete_consultation", "completed", "currently_waiting", "currently_serving", "undetermined"]);
 const LABELS = Object.freeze({
   not_confirmed: "Not Confirmed", not_called: "Not Called", consultation_not_started: "Consultation Not Started",
   cancelled_before_consultation: "Cancelled Before Consultation", incomplete_consultation: "Incomplete Consultation",
-  completed: "Completed Consultation", currently_waiting: "Currently Waiting", undetermined: "Undetermined Outcome"
+  completed: "Completed Consultation", currently_waiting: "Currently Waiting", currently_serving: "Currently Serving", undetermined: "Undetermined Outcome"
 });
 const MANILA_DAY_MS = 86400000;
 const fail = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
@@ -95,6 +95,7 @@ function classify(row, bounds, observed, live) {
     return { classification: "cancelled_before_consultation", reason: row.reason || null };
   }
   if (row.status === "waiting" || row.status === "serving") {
+    if (row.status === "serving" && live) return { classification: "currently_serving", reason: null };
     if (consultationEvidence) {
       if (startedToday) return { classification: "incomplete_consultation", reason: null };
       return { classification: "undetermined", reason: null };
@@ -207,6 +208,7 @@ async function listUnservedPatients(query = {}, now = new Date()) {
       unserved_visits: filtered.filter(row => ["not_confirmed", "not_called", "consultation_not_started", "cancelled_before_consultation"].includes(row.classification)).length,
       incomplete_consultations: filtered.filter(row => row.classification === "incomplete_consultation").length,
       currently_waiting: filters.live ? filtered.filter(row => row.classification === "currently_waiting").length : null,
+      currently_serving: filters.live ? filtered.filter(row => row.classification === "currently_serving").length : null,
       undetermined_outcomes: filtered.filter(row => row.classification === "undetermined").length,
       classified_visits: classifiedTotal
     };

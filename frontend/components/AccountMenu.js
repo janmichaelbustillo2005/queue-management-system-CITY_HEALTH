@@ -73,9 +73,16 @@ export function ProfileDialog({ account, actions = [], onClose }) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [verificationCode, setVerificationCode] = useState("");
   const [challengeId, setChallengeId] = useState("");
+  const [emailCooldown, setEmailCooldown] = useState(0);
   const [emailBusy, setEmailBusy] = useState(false);
   const [emailError, setEmailError] = useState("");
   const [emailNotice, setEmailNotice] = useState("");
+
+  useEffect(() => {
+    if (emailCooldown <= 0) return undefined;
+    const timer = setTimeout(() => setEmailCooldown(value => Math.max(0, value - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [emailCooldown]);
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -137,8 +144,24 @@ export function ProfileDialog({ account, actions = [], onClose }) {
       return;
     }
     setChallengeId(result.challenge_id);
+    setEmailCooldown(60);
     setVerificationCode("");
     setEmailNotice("A verification code was sent to the new email address. It expires in five minutes.");
+  }
+
+  async function resendEmailVerification() {
+    if (emailBusy || emailCooldown > 0 || !challengeId) return;
+    setEmailError(""); setEmailNotice(""); setEmailBusy(true);
+    const result = await request("/account/recovery-email/resend", {
+      method: "POST", body: JSON.stringify({ challenge_id: challengeId })
+    }).catch(error => ({ error: error.message }));
+    setEmailBusy(false);
+    if (!result?.success) {
+      setEmailError(result?.details?.message || result?.error || result?.message || "A verification code could not be resent.");
+      return;
+    }
+    setChallengeId(result.challenge_id || challengeId); setVerificationCode(""); setEmailCooldown(result.cooldown || 60);
+    setEmailNotice("If the email address is eligible, a new verification code will be sent.");
   }
 
   async function confirmEmailVerification(event) {
@@ -217,8 +240,12 @@ export function ProfileDialog({ account, actions = [], onClose }) {
                   className="app-dialog-close disabled:opacity-60">
                   {emailBusy ? "Please wait…" : challengeId ? "Verify Email" : "Send Verification Code"}
                 </button>
+                {challengeId ? <button type="button" disabled={emailBusy || emailCooldown > 0} onClick={resendEmailVerification}
+                  className="app-dialog-close disabled:opacity-60">
+                  {emailBusy ? "Please wait…" : emailCooldown > 0 ? `Resend OTP in ${emailCooldown}s` : "Didn't receive the code? Resend OTP"}
+                </button> : null}
                 {challengeId ? <button type="button" disabled={emailBusy} onClick={() => {
-                  setChallengeId(""); setVerificationCode(""); setCurrentPassword(""); setEmailError(""); setEmailNotice("");
+                  setChallengeId(""); setVerificationCode(""); setCurrentPassword(""); setEmailCooldown(0); setEmailError(""); setEmailNotice("");
                 }} className="app-dialog-close">Cancel</button> : null}
               </div>
             ) : null}

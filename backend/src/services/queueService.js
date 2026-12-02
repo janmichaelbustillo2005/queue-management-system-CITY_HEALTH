@@ -3600,6 +3600,13 @@ async function verifyAccountPassword(idNum, password) {
   return passwordMatches(password, account.password);
 }
 
+async function verifyCurrentAccountPassword(idNum, password) {
+  if (typeof password !== "string" || !password || passwordByteLength(password) > BCRYPT_MAX_BYTES) return false;
+  const account = await readAccountCredential(idNum);
+  if (account.archived_at) return false;
+  return passwordMatches(password, account.password);
+}
+
 // AR1 staff archiving (backend/scripts/20261110-ar1-staff-archive.sql). Archived accounts keep
 // their users row (archived_at set) and are listed only by getArchivedUsers.
 const STAFF_ARCHIVE_MIGRATION = "backend/scripts/20261110-ar1-staff-archive.sql";
@@ -4762,6 +4769,7 @@ module.exports = {
   completeRequiredPasswordChange,
   resetStaffPassword,
   verifyAccountPassword,
+  verifyCurrentAccountPassword,
   getUsers,
   getArchivedUsers,
   createUser,

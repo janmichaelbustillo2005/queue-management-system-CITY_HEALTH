@@ -5,7 +5,7 @@ const routes = require("./routes");
 const { seedCounters, requestDispatch, isRoundRobin } = require("./services/queueService");
 const { startVoiceService } = require("./services/voiceServiceLauncher");
 const { redactQueryValues } = require("./lib/requestLog");
-const { loginLimiter, registrationLimiter, addressSearchLimiter } = require("./middleware/rateLimit");
+const { loginLimiter, registrationLimiter, addressSearchLimiter, recoveryRequestLimiter, recoveryVerificationLimiter, recoveryResendLimiter } = require("./middleware/rateLimit");
 
 const app = express();
 
@@ -55,6 +55,9 @@ app.use((req, _res, next) => {
 });
 
 app.use("/api/auth/login", loginLimiter);
+app.post("/api/auth/recovery/request", recoveryRequestLimiter);
+app.post("/api/auth/recovery/verify", recoveryVerificationLimiter);
+app.post("/api/auth/recovery/resend", recoveryResendLimiter);
 // Per registering staff account; anonymous and doctor requests are not counted (the routes refuse them).
 app.post(["/api/queue", "/api/queue/website"], registrationLimiter);
 app.use("/api/address-search", addressSearchLimiter);

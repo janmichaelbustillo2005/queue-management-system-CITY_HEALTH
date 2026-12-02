@@ -1,0 +1,190 @@
+[
+  {
+    "file": "backend/scripts/20261012-phase-a-auth-presence.sql",
+    "ref": "ffd845c^:backend/scripts/20261012-phase-a-auth-presence.sql",
+    "sha256": "da9b7f4ba8f807faf519f15daa0ff7ea20de053f63b25c6581f161cfc8a23198"
+  },
+  {
+    "file": "backend/scripts/20261014-phase-b-records.sql",
+    "ref": "ffd845c^:backend/scripts/20261014-phase-b-records.sql",
+    "sha256": "34246f0ad8d1574d7916d2416b3a8d3bfb7d055734d2e64263c9d191f5f3bbb8"
+  },
+  {
+    "file": "backend/scripts/20261014-phase-b-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261014-phase-b-verify.sql",
+    "sha256": "146a8206f2f54fbf17ad80978cb2eb64355e5754626422d61b5f2f89fbcbdf02"
+  },
+  {
+    "file": "backend/scripts/20261023-no-show-enum-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261023-no-show-enum-verify.sql",
+    "sha256": "7017e470f877f3160b9ebe80730ac7076b69687160404382b1f54887430f2134"
+  },
+  {
+    "file": "backend/scripts/20261023-no-show-enum.sql",
+    "ref": "ffd845c^:backend/scripts/20261023-no-show-enum.sql",
+    "sha256": "43945c69b1c478beaba3886678c03e90baa025a94a66e7118627091af685c51c"
+  },
+  {
+    "file": "backend/scripts/20261023-phase-b2-preflight.sql",
+    "ref": "ffd845c^:backend/scripts/20261023-phase-b2-preflight.sql",
+    "sha256": "404af89aea2b1e581a4c58a533676d6dc9012dedc0d7924ba9972e41b19f8891"
+  },
+  {
+    "file": "backend/scripts/20261023-phase-b2-records.sql",
+    "ref": "ffd845c^:backend/scripts/20261023-phase-b2-records.sql",
+    "sha256": "be54de793cba1e4a2d0bd746b04201a64715e3da5f93020adccfe9ccb43727e3"
+  },
+  {
+    "file": "backend/scripts/20261023-phase-b2-rollback.sql",
+    "ref": "ffd845c^:backend/scripts/20261023-phase-b2-rollback.sql",
+    "sha256": "f8424f136a79d54834456073fc395c3ce27bc94a62ecc72d055f8da6f573b46f"
+  },
+  {
+    "file": "backend/scripts/20261023-phase-b2-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261023-phase-b2-verify.sql",
+    "sha256": "ae5df686649b42cbeee2266daa42d3dffb46b5f4616346d1d75b7e6342871920"
+  },
+  {
+    "file": "backend/scripts/20261025-c1-atomic-call.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-c1-atomic-call.sql",
+    "sha256": "d06a3b331f54e2bed7863ed9871466df8701416e9c118c065b2f66ee34b77c32"
+  },
+  {
+    "file": "backend/scripts/20261025-c1-preflight.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-c1-preflight.sql",
+    "sha256": "b63a7afa5676ece7e6156adfea5b15ec114771d28df15e213aa75d7f13f38de7"
+  },
+  {
+    "file": "backend/scripts/20261025-c1-rollback.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-c1-rollback.sql",
+    "sha256": "cdd214747daf933b28131cb6efd2a9af8fc59795e09da1fc17e3457507ee80d9"
+  },
+  {
+    "file": "backend/scripts/20261025-c1-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-c1-verify.sql",
+    "sha256": "b626279ba6568b59a97f9a73b95161b061d63541b0bb54b876df22f6490f35d2"
+  },
+  {
+    "file": "backend/scripts/20261025-f5-preflight.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-f5-preflight.sql",
+    "sha256": "85a5dba4c01fe31f9a65dd7e3b2d820025781e9add9bc7e34a8a38950ee005c9"
+  },
+  {
+    "file": "backend/scripts/20261025-f5-rollback.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-f5-rollback.sql",
+    "sha256": "2b46937d59a5f37a02e089068c1e6c4cb032015b333846027763aab4bacc5dbb"
+  },
+  {
+    "file": "backend/scripts/20261025-f5-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-f5-verify.sql",
+    "sha256": "2e811fd4235d40964ec3fcfb9bf486f74f6ed7a2dd17a9a896bed81bf4cb9b33"
+  },
+  {
+    "file": "backend/scripts/20261025-w1-atomic-cancel.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-w1-atomic-cancel.sql",
+    "sha256": "cd75f9644ffbd2ffa0a3a90a99112a10d915e4a6bd0ce440fd0a24899433cac4"
+  },
+  {
+    "file": "backend/scripts/20261025-w1-preflight.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-w1-preflight.sql",
+    "sha256": "0414d1a1f205d00ae35dfb90e7e3d97de6624d9b3e5da53b8fc0d2ec0f0183eb"
+  },
+  {
+    "file": "backend/scripts/20261025-w1-rollback.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-w1-rollback.sql",
+    "sha256": "727cd376d2c5f35a91aff7ad8a85ad94bfd8ffbc0944a6ccfad901a1d1db2840"
+  },
+  {
+    "file": "backend/scripts/20261025-w1-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261025-w1-verify.sql",
+    "sha256": "aa615618a159ea3600f874c4d4070fb0cd7b218ca162c804272017a8d8f79a4c"
+  },
+  {
+    "file": "backend/scripts/20261029-d1-preflight.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1-preflight.sql",
+    "sha256": "fea73a71b3430f7749b772ab1e1ef8f0a7aee4965ae0bad7bb956f63e47ee63e"
+  },
+  {
+    "file": "backend/scripts/20261029-d1-rollback.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1-rollback.sql",
+    "sha256": "2711c54df491d51f76e3fa7c87ca57b443f18fa0f5976a34461de1c05f4a0630"
+  },
+  {
+    "file": "backend/scripts/20261029-d1-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1-verify.sql",
+    "sha256": "af1d48ee77e84bb5a408ee44a6b6ab4d4032324fb079547517220b689034b790"
+  },
+  {
+    "file": "backend/scripts/20261029-d1a-preflight.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1a-preflight.sql",
+    "sha256": "b21c15362d4b5f7907631fdd14f17f2a3945aea145ab777cf6f9522395aab67c"
+  },
+  {
+    "file": "backend/scripts/20261029-d1a-rollback.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1a-rollback.sql",
+    "sha256": "1a453ac62b426cc4b7d542ef7e2e74c53e10d8916de33d30d6e672b10bf0c9b2"
+  },
+  {
+    "file": "backend/scripts/20261029-d1a-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1a-verify.sql",
+    "sha256": "0eaad99b7ffc378041935dc8326a4b967159664ba35c0cb67731d73d6052f48f"
+  },
+  {
+    "file": "backend/scripts/20261029-d1r-preflight.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1r-preflight.sql",
+    "sha256": "6cf70c66e4b59734aac2729f76f96dcc77205e168c34ea1a9eee6c71953c5875"
+  },
+  {
+    "file": "backend/scripts/20261029-d1r-records-shared.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1r-records-shared.sql",
+    "sha256": "d39f906c962f6909903ab3d25887323639db195420a0d6f53334ed3a9f015aa4"
+  },
+  {
+    "file": "backend/scripts/20261029-d1r-rollback.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1r-rollback.sql",
+    "sha256": "604404f1ef0d21314c82f139c79157539981c0b25bf8a51d329658ddd60c9434"
+  },
+  {
+    "file": "backend/scripts/20261029-d1r-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-d1r-verify.sql",
+    "sha256": "f241641f53325a104aca4fc8447f1a31fa7680ab10610974bd85350755a7e054"
+  },
+  {
+    "file": "backend/scripts/20261029-wps-a-rollback.sql",
+    "ref": "ffd845c^:backend/scripts/20261029-wps-a-rollback.sql",
+    "sha256": "fc41547cc74070f5e111b59e1b130dd927e1cd572218984914552d2947b38264"
+  },
+  {
+    "file": "backend/scripts/add-account-cancellation-requests.sql",
+    "ref": "ffd845c^:backend/scripts/add-account-cancellation-requests.sql",
+    "sha256": "dc4086b456dfe5a5da69190ad078fa8acfd8d9035e69a5d300c68a233bc0feaf"
+  },
+  {
+    "file": "backend/scripts/20261012-phase-a-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261012-phase-a-verify.sql",
+    "sha256": "c85beb1b8ec3d9386f87976197bf7c6d9f1997b4a79429551f99d93327f264c7"
+  },
+  {
+    "file": "backend/scripts/20261012-phase21-verify.sql",
+    "ref": "ffd845c^:backend/scripts/20261012-phase21-verify.sql",
+    "sha256": "6cc332b3c7c98754c975a27f6c653dcc5c9554bdd23f3263a669eb07dcf455b4"
+  },
+  {
+    "file": "backend/scripts/20261103-patient-records.sql",
+    "source": "output\\manuscript-demo-20261119\\sim\\scripts\\20261103-patient-records.sql",
+    "provenance": "Preserved local demo source; NOT verified in Git; isolated tests only",
+    "sha256": "887077d2be609cc95fe6a509fbe309f9373514c2ef47e5533f2cdabad852c7b6"
+  },
+  {
+    "file": "backend/scripts/20261103-patient-records-verify.sql",
+    "source": "output\\manuscript-demo-20261119\\sim\\scripts\\20261103-patient-records-verify.sql",
+    "provenance": "Preserved local demo source; NOT verified in Git; isolated tests only",
+    "sha256": "fa608f33bd114f57d62aed252910c73c80ed75bd7dda97d77d5c674ec63256b8"
+  },
+  {
+    "file": "backend/scripts/20261103-patient-records-rollback.sql",
+    "source": "output\\manuscript-demo-20261119\\sim\\scripts\\20261103-patient-records-rollback.sql",
+    "provenance": "Preserved local demo source; NOT verified in Git; isolated tests only",
+    "sha256": "9be5bfce3e457fe54a9b3af73be3abe56f97dd5fe2a28b956d698b49857dfafd"
+  }
+]

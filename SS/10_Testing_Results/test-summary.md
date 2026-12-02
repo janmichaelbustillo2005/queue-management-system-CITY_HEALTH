@@ -1,5 +1,13 @@
 # Test summary for manuscript revision 18
 
+## Approved follow-up — 2 December 2026
+
+This was the first-run snapshot after the initial audit. It is superseded by **Latest approved verification** below: the classifier expectation was updated, historical SQL dependencies restored, and the full backend suite rerun successfully. It is retained as an execution history; do not treat its “rerun is pending” statement as current status.
+
+## Latest approved verification — 2 December 2026
+
+After restoring the original SQL files and adding the Priority column and profile-email resend updates, the full frontend suite passed **597/597**, the full backend suite passed **845/851** with **0 failures and 6 skipped**, and the frontend webpack production build completed successfully. All six skips require a disposable local PostgreSQL service or optional PGlite; those database integration cases did not execute. Commands: `npm.cmd test` in `frontend/` and `backend/`; `npm.cmd run build -- --webpack` in `frontend/`. Full TAP output is preserved in `frontend-test-results.txt` and `backend-test-results.txt`. PHPMailer checks passed 18 environment and 126 offline MIME/branding assertions; no email was delivered. Production SQL migrations and synthetic data insertion were not executed. No hosted app or production credential was verified. Existing screenshots were not freshly captured for these changes. Migration dependencies, environment gaps and rehearsal blockers are in [migration-readiness.md](migration-readiness.md); the only confirmed database state remains the read-only remote schema result recorded in `database-verification.txt`.
+
 ## Version and method
 
 Testing took place on **2 December 2026, Asia/Manila**. The audited branch was `main`, HEAD `076fd93f4423db6daebe5344152a5837bbb63179`, package version 1.0.0. At initial inspection there were 18 modified tracked files and four untracked priority-interface files. The tested working tree therefore includes uncommitted changes and is not identical to HEAD. See `git-status-at-audit.txt` and `audited-source-hashes.json`.

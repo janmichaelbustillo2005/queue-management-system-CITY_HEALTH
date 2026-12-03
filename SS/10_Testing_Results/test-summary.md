@@ -2,7 +2,7 @@
 
 ## Current verification — 3 December 2026
 
-See [final-test-summary.md](final-test-summary.md) for the fresh commands, counts, skips, focused overlapping groups, and execution limits. Current full runs: backend 848 passed / 0 failed / 7 skipped; frontend 600 passed / 0 failed / 0 skipped; frontend production build passed. The 2 December results below are historical.
+See [final-test-summary.md](final-test-summary.md) for the fresh commands, counts, skips, focused overlapping groups, and execution limits. Current full runs: backend 1,176 passed / 0 failed, with 28 additional nested PostgreSQL-only scenarios explicitly skipped because they need independent PostgreSQL 17 connections; frontend 600 passed / 0 failed / 0 skipped; frontend production build passed. PGlite SQL integration/rehearsal ran in memory. The 2 December results below are historical.
 
 ## Approved follow-up — 2 December 2026
 

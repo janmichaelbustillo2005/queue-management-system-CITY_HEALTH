@@ -1,3 +1,11 @@
+# Follow-on screenshot status — 3 December 2026 (Asia/Manila)
+
+No new screenshots were captured during the isolated database follow-on. The two Priority before/fixed images listed below remain the latest captures and show only the local mocked synthetic fixture. PGlite Doctor Analytics SQL tests passed, but no persistent demo service/browser was available to capture the populated interface. No responsive Priority, successful password/recovery, OTP email, analytics, or Unserved interface capture was produced. Do not present SQL test output as a screenshot or as proof of live UI behavior.
+
+The repository identifies Render for the backend and Vercel for the frontend but contains no exact hosted URLs. The configured local frontend API URL and mailer URL are loopback; neither indicates a hosted endpoint. No hosted application screenshot was captured.
+
+---
+
 # Screenshot inventory — revision 18 audit
 
 ## Fresh additions — 3 December 2026 (Asia/Manila)

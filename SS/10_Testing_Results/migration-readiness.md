@@ -1,8 +1,57 @@
+# Latest isolated rehearsal — 3 December 2026 (Asia/Manila)
+
+## Decision
+
+The AR1/PM1/ER1 sequence now passes in isolated in-memory PGlite, including the prerequisite preflight and ER1 rollback guards. **Production execution is still not ready and no remote migration was run.** The current target project's identity/schema is unknown, no persistent PostgreSQL 17 rehearsal database is available, and no verified project-specific backup/restore was performed.
+
+## Sequence exercised in PGlite
+
+The test helper starts from the repository's documented synthetic known-schema model with Phase A/session and Phase 2 lifecycle prerequisites; it does not assert that today's remote Supabase project has that exact schema.
+
+1. Installed the standalone `account_cancellation_requests` prerequisite extracted from the canonical baseline source. This table remains required: AR1 preflight checks it and AR1 archive/cancellation-request functions read and update it. The full `City_health--Queuing.sql` installer was not run because it truncates counters and seeds data.
+2. Ran the read-only cancellation preflight.
+3. Ran AR1 preflight, migration, and read-only verifier.
+4. Applied EP1 staff display-name dependency in the sequence used by the isolated test helper.
+5. Ran PM1 preflight, migration, and verifier.
+6. Ran ER1 preflight, migration, and verifier.
+7. Tested ER1 rollback guard with recovery email data present (refused); after clearing only isolated test data, rollback succeeded and preserved the recovery audit, Phase A sessions, and AR1/PM1 columns.
+
+The verifier caught a `name[]` versus `text[]` comparison in the cancellation enum preflight. The enum labels are now cast to text, and the complete recovery SQL integration test passes. This is an isolated rehearsal only; no script was applied to Supabase.
+
+## Runtime/configuration state
+
+- No `supabase/config.toml`, Docker Compose database, schema-only backup, or persistent demo DB is present. `backend/.env` points to a remote Supabase endpoint; it was not used. Docker Desktop is installed but stopped. Starting `com.docker.service` from this session failed with an access error.
+- PGlite was installed outside the repository under `%TEMP%\qms-pglite-isolated`. PGlite tests create disposable synthetic in-memory databases. It cannot validate independent connections/real row locks; 28 PostgreSQL-only scenarios remain not run.
+- Backend/mailer local service token values match; secrets are not shown. Recovery is disabled. Local mailer URL points to loopback port 4187. A temporary PHP server accepted the correct local service token and rejected an empty payload with HTTP 400; it was stopped afterward. No email was sent.
+- Local SMTP required variables are populated and sender display name is exactly `Smart Queuing System`. SMTP account authorization, provider acceptance, and inbox delivery remain unverified.
+- `render.yaml` configures the Node backend only, with no PHP mailer or `RECOVERY_*`/`MAILER_SERVICE_*` hosted environment block. No exact deployed frontend/backend URL was found in source/docs/history. Provider settings remain unknown.
+
+| Variable | Local presence/status | Required hosted configuration |
+|---|---|---|
+| `RECOVERY_ENABLED` | Present, `false`; recovery deliberately disabled | Set `true` only after ER1 and mailer dependencies are verified |
+| `RECOVERY_OTP_HMAC_KEY` | Present; secret value not recorded | Secure backend secret, unique random value |
+| `RECOVERY_MAIL_ENCRYPTION_KEY` | Absent; current source parses it but does not use it | Not currently required by the recovery code |
+| `MAILER_SERVICE_URL` | Present, loopback PHP mailer URL | Reachable deployed mailer URL from the backend |
+| `MAILER_SERVICE_TOKEN` | Present in backend and mailer; values match | Secure matching value on backend and PHP mailer service |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_ENCRYPTION`, `SMTP_FROM_EMAIL` | Present locally; credentials not sent or verified | Secure mailer environment values for an authorized sender/provider |
+| `SMTP_FROM_NAME` | Set to `Smart Queuing System` | Keep this exact display name |
+| `PORT` | PHP service listens on the configured local 4187 port | Expose/route a private reachable port for the deployed mailer |
+
+The local frontend API URL is also loopback. None of these local settings proves hosted configuration.
+
+## Remaining migration gates and backup plan
+
+Before production: confirm the exact Supabase project/environment; obtain an isolated PostgreSQL 17 rehearsal and pass all 28 multi-connection cases; verify Phase A, Phase 2, and EP1 state; run the prepared preflight/migration/verifier sequence; and record an authorized backup/restore point. No project-specific backup was possible without target access. Once identified, create/download the supported Supabase backup (availability depends on plan) and verify its restoration to a separate clone before any DDL; never test restore over the live project. Supabase documents daily/PITR and logical CLI backup options, and warns that restoring a backup replaces current project state ([backup docs](https://supabase.com/docs/guides/platform/backups), [CLI backup/restore docs](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)).
+
+Only after the readiness report is reviewed should a separate explicit approval be requested for the intended production project. Preserve all existing patient, staff, queue, password, privilege, and audit data. Do not use the full baseline installer.
+
+---
+
 # Current migration readiness — 3 December 2026
 
 ## Decision
 
-**Not ready for production execution. No migrations were run.** The configured Supabase endpoint could not be reached for today’s read-only probe, and no disposable PostgreSQL/PGlite database or verified backup/restore path is available. The 2 December remote schema findings below are historical evidence only and are not treated as today’s confirmed state. The target project’s production/development designation is not established.
+**Not ready for production execution. No remote migrations were run.** Today’s sequence and rollback were exercised in disposable in-memory PGlite, but no persistent PostgreSQL 17 multi-connection rehearsal or verified project-specific backup/restore path is available. The configured Supabase endpoint could not be reached for today’s read-only probe. The 2 December remote schema findings below are historical evidence only and are not treated as today’s confirmed state. The target project’s production/development designation is not established.
 
 ## Confirmed prerequisite source and order
 
@@ -15,16 +64,16 @@ Proposed dependency order, subject to a database rehearsal:
 3. Run `20261127-pm1-preflight.sql`; apply PM1 only after AR1/Phase A/EP1 verify; run `20261127-pm1-verify.sql`.
 4. Run `20261201-er1-preflight.sql`; apply ER1 only after PM1/AR1/session dependencies verify; run `20261201-er1-verify.sql`.
 
-New read-only prerequisite/AR1/PM1/ER1 verification scripts and a guarded ER1 rollback are prepared. Static contract tests pass, but no new SQL script has been parsed or exercised by a PostgreSQL engine. The rollback refuses to remove populated recovery data and retains the recovery audit table; it remains an unreviewed candidate and is not authorized to run.
+The standalone cancellation prerequisite and AR1/PM1/ER1 migration sequence were parsed and exercised by PGlite using the test helper's synthetic known-schema model. Read-only verifiers passed. The guarded ER1 rollback refused to remove populated recovery data and, after isolated test data was cleared, retained the recovery audit table, Phase A sessions, and AR1/PM1 columns. This does not certify exact PostgreSQL 17 concurrency behavior, Supabase catalog/grant behavior, or the current remote schema.
 
-Production execution still requires the exact Supabase project identity, a disposable baseline-compatible rehearsal database, a protected backup/restore plan, passing pre/post checks, and a separate explicit production-migration approval. Do not reset, truncate, or seed production records.
+Production execution still requires the exact Supabase project identity, passing the 28 independent-connection cases on disposable PostgreSQL 17, a protected backup/restore plan verified against a separate clone, fresh pre/post checks, and a separate explicit production-migration approval. Do not reset, truncate, or seed production records.
 
 ## Current environment evidence
 
-- Local `.env` files have the expected recovery and SMTP key names. Local recovery is disabled. Backend/mailer service-token values match; values are not recorded. Local mailer URL points to `127.0.0.1:4187`, but no service was listening there. SMTP credential presence does not prove validity or sender authorization.
+- Presence-only checks show local recovery is disabled; the HMAC key, loopback mailer URL, matching backend/mailer token, and required SMTP keys are present. A temporary PHP service accepted the matching token on `127.0.0.1:4187` and returned HTTP 400 for an empty body; it was stopped without sending email. SMTP credential presence does not prove validity or sender authorization.
 - `render.yaml` provisions the Node backend only; it does not provision a PHP mailer or recovery secrets. Hosted environment status is unknown.
 - The code repository contains no deployed frontend URL. No hosted password, database, or recovery request was made.
-- PHP offline environment checks passed 18/18; branded MIME checks passed 126/126. Neither contacted SMTP.
+- PHP offline environment checks passed 18/18; branded MIME checks passed 126/126. Neither contacted SMTP. A PGlite HTTP/SQL password-recovery test passed for the three staff roles and exercised the OTP lifecycle through an in-memory delivery callback; this is not SMTP or inbox evidence.
 
 The detailed previous read-only report below is dated 2 December 2026 and must be read as historical, not freshly confirmed.
 

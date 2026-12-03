@@ -20,7 +20,7 @@ catch (error) {
   unavailable = "Optional isolated PGlite is unavailable; set PHASE2_PGLITE_MODULE to the installed package.";
 }
 
-const SCRIPTS = ["20261109-rr1-round-robin-dispatch.sql", "20261111-fc1-front-desk-confirmation.sql"];
+const SCRIPTS = ["20261109-rr1-round-robin-dispatch.sql", "20261111-fc1-front-desk-confirmation.sql", "20261113-oc1-one-confirmation-per-doctor.sql"];
 const ACCOUNTS = {
   superadmin: ["superadmin", null], frontdesk: ["admin", null],
   admin1: ["admin", "Doctor 1"], admin2: ["admin", "Doctor 2"], admin3: ["admin", "Doctor 3"]
@@ -184,20 +184,22 @@ describe("WPS-A aging with round-robin dispatch (isolated PGlite, real backend)"
     assert.equal(off.patients.find((row) => Number(row.id) === regular).effective_priority, 1);
   });
 
-  test("FC1 still gates the Call: an unconfirmed visit with the highest aged rank is skipped until confirmed", { skip: tooEarly() }, async () => {
+  test("FC1 and OC1 gate calls: aged rank is visible, but confirmation waits for the active visit to finish", { skip: tooEarly() }, async () => {
     const h = backend(true);
     for (const idNum of ["frontdesk", "admin1"]) await signIn(h, idNum);
     const waitingLong = await visit("GP-401", 3, 25, { confirmed: false });   // aged 5, not confirmed
     const senior = await visit("GP-402", 4, 1);                                // 4, confirmed
     const doctor = as(h, "admin1");
+    const priority = await h.request("GET", "/queue", { token: tokens.frontdesk });
+    assert.deepEqual(priority.body.patients.slice(0, 2).map((row) => row.queue_number), ["GP-401", "GP-402"]);
     const refused = await doctor.call(waitingLong);
     assert.equal(refused.status, 409, refused.body.message);
     assert.match(refused.body.message, /not been confirmed by the Front Desk/);
+    assert.equal((await doctor.call(senior)).status, 200, "the currently confirmed visit can proceed");
+    assert.equal((await doctor.start(senior)).status, 200);
+    assert.equal((await doctor.complete(senior)).status, 200);
     const confirm = await h.request("POST", "/queue/confirm", { token: tokens.frontdesk, body: { patient_id: waitingLong } });
     assert.equal(confirm.status, 200, confirm.body.message);
-    // Confirmed now: its aging counted from registration, so it is the head immediately.
-    const notHead = await doctor.call(senior);
-    assert.match(notHead.body.message, /according to queue priority/);
     assert.equal((await doctor.call(waitingLong)).status, 200);
   });
 
@@ -259,7 +261,8 @@ describe("WPS-A aging with round-robin dispatch (isolated PGlite, real backend)"
     const assigned = [];
     for (const [i, vulnerabilityFlags] of flags.entries()) {
       const response = await h.request("POST", "/queue", { token: tokens.frontdesk,
-        body: { fullName: `Synthetic Patient ${i + 1}`, service_type: "medical_consultation", vulnerabilityFlags } });
+        body: { fullName: `Synthetic Patient ${i + 1}`, residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte",
+          service_type: "medical_consultation", vulnerabilityFlags } });
       assert.equal(response.status, 200, response.body.message);
       assigned.push(response.body.assigned_doctor);
     }

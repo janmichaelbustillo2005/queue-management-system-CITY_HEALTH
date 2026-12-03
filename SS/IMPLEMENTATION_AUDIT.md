@@ -1,6 +1,27 @@
-# Current status update — 3 December 2026 (Asia/Manila)
+# Follow-on status update — 3 December 2026 (Asia/Manila)
 
-This update supersedes the 2 December snapshot below wherever the two differ. The source tree was clean at the start of this approved follow-up on `main`, HEAD `97a536dd38e258b254ec34f7d9c0fe2c3d185231`, one commit ahead of `origin/main`. That commit already included the challenge-ID response, resend UI, priority width change, restored historical SQL, and previous screenshots/logs. Fresh tests below are from this follow-up; prior figures are historical.
+This section supersedes the prior 3 December status block where they differ. Starting revision was `f4684c6` on `main`/`origin/main`; no pre-existing local changes were present. This follow-on has local, uncommitted updates to the SQL preflight, four backend integration-test files, and the evidence reports. Nothing was committed, pushed, or deployed during this follow-on.
+
+| Area | New evidence | Status |
+|---|---|---|
+| Cancellation prerequisite and AR1/PM1/ER1 | The source-defined `account_cancellation_requests` prerequisite remains required by AR1. PGlite rehearsal installed the extracted prerequisite, ran AR1 preflight/migration/verification, EP1, PM1 preflight/migration/verification, and ER1 preflight/migration/verification in order. All checks passed in the synthetic known-schema model. | Rehearsed in isolated PGlite; remote state remains unknown; production migrations not applied |
+| Migration rollback | Guarded ER1 rollback refused while synthetic recovery email data existed. After clearing only that isolated test data, rollback removed ER1 fields/objects while retaining the recovery audit, Phase A sessions, and AR1/PM1 fields. | Verified in isolated PGlite |
+| Password management and recovery SQL | The real HTTP/SQL integration test passed across Front Desk, Doctor, and Superadmin; it covers wrong/current password validation, hashing, old-password rejection, new-password login, session invalidation, Superadmin staff reset, forced password change, and OTP lifecycle using an injected in-memory mail sink. | Backend SQL behavior verified in PGlite; SMTP and actual inbox receipt unverified |
+| Doctor Analytics SQL | PGlite SQL scoping, auth/session checks, filters, exports, and read-only behavior passed against synthetic rows. | Backend data contract verified; running browser interface with persistent demo data not verified |
+| Previously skipped backend coverage | With `@electric-sql/pglite` installed in a temporary directory, the complete backend run reports 1,176 passed and 0 failed. Its TAP stream also has 28 explicit `# SKIP` entries for tests requiring independent PostgreSQL connections. The service summary reports those nested skips as 0; the 28 entries are documented as not run. | PGlite-gated tests now run; independent PostgreSQL cases still need Docker/PostgreSQL 17 |
+| Test fixture corrections | Updated isolated integration fixtures to mock the new Unserved service dependency, dispatch only the requested Records route, honor current staff-only website registration, provide current required residency fields, install OC1 for the confirmation test, and respect its one-active-confirmation rule. No application scheduling or priority logic changed. | PGlite integration suites pass |
+| Database runtime | PGlite was installed under the Windows temp directory and used in-memory databases only. Docker Desktop service is stopped; an elevated local start attempt failed because this process cannot open the service. No persistent demo database, backup, or hosted DB was available. | Local PostgreSQL 17 pending user-started Docker/service |
+| Email configuration | Presence-only check: local recovery is disabled; HMAC key, loopback mailer URL, and matching service tokens are set. SMTP required keys and official sender name are set. Local PHP `/send` accepted the matching token and returned 400 for an empty body; no email was sent. | Local HTTP/token path verified; SMTP and receipt unverified |
+| Frontend and build | Frontend 600/600 passed; production build passed. | Verified locally |
+| Screenshots and hosting | No new browser screenshots were taken. Repository/history identify Render backend and Vercel frontend by provider, but no hosted frontend/backend URL or hosted environment access was found. | Live UI, responsive captures, and hosted functionality remain unverified |
+
+The cancellation preflight now casts PostgreSQL enum labels to `text` before comparing arrays; PGlite exposed the prior `name[]`/`text[]` mismatch. See [final-test-summary.md](10_Testing_Results/final-test-summary.md), [migration-readiness.md](10_Testing_Results/migration-readiness.md), and [SCREENSHOT_INVENTORY.md](SCREENSHOT_INVENTORY.md) for details.
+
+---
+
+# Superseded status snapshot — 3 December 2026 (Asia/Manila)
+
+This earlier 3 December snapshot is superseded by the follow-on status update above. It records the pre-PGlite test state; use the newer status and linked reports for current results.
 
 | Checklist item | Current finding | Status |
 |---|---|---|

@@ -1,6 +1,57 @@
-# Final Test Summary — 3 December 2026 (Asia/Manila)
+# Follow-on verification — 3 December 2026 (Asia/Manila)
 
-## Revision and environment
+## Current complete suites
+
+| Suite | Reported total | Passed | Failed | Runner skipped | Additional explicit `# SKIP` cases | Result |
+|---|---:|---:|---:|---:|---:|---|
+| Backend with temporary PGlite enabled, `node --test --test-reporter=tap test/*.test.js` | 1,176 | 1,176 | 0 | 0 | 28 PostgreSQL-connection-gated scenarios | All executable PGlite/unit cases pass; 28 real-PostgreSQL scenarios were not run |
+| Frontend `npm.cmd test -- --test-reporter=spec` | 600 | 600 | 0 | 0 | 0 | Pass |
+| Frontend `npm.cmd run build` | 17 routes | — | 0 | — | 0 | Pass |
+
+The TAP stream explicitly marks 28 tests `# SKIP` because `PHASE25_PG_URL` and `PHASE25_PG_MODULE` are unavailable. Node reports `# skipped 0` for the parent suite aggregate while printing those nested skip rows; this report counts them as not run. The prior seven top-level PGlite skips were removed by installing PGlite into `%TEMP%`, without adding a project dependency. The backend runner count does not include those 28 nested cases; do not report them as executed.
+
+The 28 PostgreSQL-only scenarios span C1/F5/W1 concurrency and installation, D1/D1-R/D1-A shared dispatch, E2E-1, I2, OC1/R2.2/R1/RR1, S2/S3/S4, and WPS-A. The exact test names and source files are listed in [postgres-connection-gated-tests.md](postgres-connection-gated-tests.md).
+
+## Isolated SQL rehearsal
+
+Temporary test dependency: `@electric-sql/pglite` installed outside the repository under `%TEMP%\qms-pglite-isolated`. Set `PHASE2_PGLITE_MODULE` to `%TEMP%\qms-pglite-isolated\node_modules\@electric-sql\pglite` before running backend tests. The integration helper creates a fresh in-memory synthetic database and removes its temporary files; no persistent demonstration dataset was created.
+
+The migration integration sequence passed: canonical account-cancellation prerequisite; AR1 preflight, migration, verifier; EP1 migration; PM1 preflight, migration, verifier; ER1 preflight, migration, verifier. The real backend/SQL password-recovery test passed for all three staff roles, forced password reset, and OTP lifecycle using a synthetic in-memory delivery callback. Doctor Analytics SQL scoping and the Phase B.2, RR1, and WPS-A PGlite suites also passed. ER1 rollback guard checks refused populated recovery data, then removed only empty ER1 structures while retaining audit/session/AR1/PM1 structures.
+
+The account-cancellation read-only preflight exposed a PostgreSQL type mismatch (`name[]` compared with `text[]`); the enum labels now cast to text. The SQL fix and PGlite-backed rollback assertion pass. The PGlite-enabled complete backend run reports 1,176 passed and 0 failed. A previous PGlite run surfaced stale integration harnesses; their dependency/route/auth/residency fixtures were aligned with current source without weakening production assertions, then the full suite was rerun cleanly.
+
+Focused PGlite results (overlap the full suite): password/recovery plus AR1 and Doctor Analytics **11/11**; migration verifier and guarded rollback **4/4**; Phase B.2 **28/28**; RR1 **36/36**; WPS-A **11/11**. Focused frontend recovery/layout tests **3/3**. PHP offline checks remain **18/18** environment and **126/126** MIME/branding assertions. A local PHP mailer HTTP check accepted the matching shared token and returned 400 for an empty request body; this avoided the send path and did not contact SMTP.
+
+## Database and environment limitations
+
+- Docker Desktop is installed but its service is stopped. Starting the Windows service from this session failed with an access error. No persistent local PostgreSQL service/database or Supabase CLI project config exists.
+- PGlite cannot verify independent PostgreSQL connections, true row-lock behavior, or production Supabase grants/extensions. The 28 listed scenarios need a disposable PostgreSQL 17 service.
+- The configured Supabase endpoint is remote and its intended environment is unknown; it was not used. No production migration or real staff/patient write occurred.
+- Local recovery is intentionally `false`. HMAC key, loopback mailer URL, matching service token, SMTP fields, and `Smart Queuing System` sender name are present. No SMTP delivery or authorized inbox receipt was verified.
+- No actual hosted app URLs were found in current configuration or documentation. `render.yaml` provisions only the backend; there is no hosted PHP mailer service or recovery environment block.
+- No persistent analytics/Unserved demo dataset or fresh populated-interface screenshots were created. The SQL tests use temporary synthetic rows; the prior Priority screenshots remain the only current captures from this work.
+
+## Required PostgreSQL 17 setup to clear the remaining cases
+
+Run PowerShell as an account allowed to start Docker Desktop, then:
+
+```powershell
+$pgTestPassword = [guid]::NewGuid().ToString('N')
+docker run --name qms-test-postgres -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=$pgTestPassword -e POSTGRES_DB=qms_test -p 127.0.0.1:55432:5432 -d postgres:17
+npm.cmd install --prefix "$env:TEMP\qms-pg-isolated" --no-package-lock --no-save pg
+$env:PHASE25_PG_MODULE = "$env:TEMP\qms-pg-isolated\node_modules\pg"
+$env:PHASE25_PG_URL = "postgresql://postgres:$pgTestPassword@127.0.0.1:55432/qms_test"
+```
+
+The Docker daemon must be running before `docker run`. Keep the generated local password only in that PowerShell session; do not paste it into chat or commit it. Run `node --test --test-reporter=tap test/*.test.js` from `backend/` with both `PHASE2_PGLITE_MODULE` and the two PostgreSQL variables set. The test modules own their disposable schema/data; inspect their setup before reusing this database for any other task.
+
+No production backup was taken because the target project and authorized database connection are not identified. Before considering production, use the intended Supabase project's supported backup/restore controls and verify recovery in a separate clone; Supabase notes backup availability/retention depends on project plan and warns that restoring over a project replaces its current state ([Supabase backup docs](https://supabase.com/docs/guides/platform/backups), [CLI backup/restore docs](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)). This checklist is preparation only, not production readiness or migration approval.
+
+---
+
+# Superseded Initial Test Summary — 3 December 2026 (Asia/Manila)
+
+This initial summary predates the PGlite-enabled follow-on at the top of this file. Historical counts and limitations below are superseded; use the follow-on section above for current results.`r`n`r`n## Revision and environment
 
 - Repository at audit start: branch `main`, HEAD `97a536dd38e258b254ec34f7d9c0fe2c3d185231` (`Complete recovery, reporting, and Objective 4 evidence`), one commit ahead of `origin/main`.
 - The checkout was clean at audit start. This report records the current uncommitted, approved local changes; no commit, push, deployment, or production migration was made.

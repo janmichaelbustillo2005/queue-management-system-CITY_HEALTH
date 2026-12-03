@@ -8,11 +8,11 @@ SELECT current_database() AS selected_database,
 
 WITH expected(object_name, expected_state, actual_state, passed) AS (
   SELECT 'cancellation_request_status enum', 'present with pending/approved/rejected labels',
-    COALESCE((SELECT string_agg(e.enumlabel, ',' ORDER BY e.enumsortorder)
+    COALESCE((SELECT string_agg(e.enumlabel::text, ',' ORDER BY e.enumsortorder)
       FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace
       JOIN pg_catalog.pg_enum e ON e.enumtypid=t.oid
       WHERE n.nspname='public' AND t.typname='cancellation_request_status'), 'MISSING'),
-    (SELECT array_agg(e.enumlabel ORDER BY e.enumsortorder) = ARRAY['pending','approved','rejected']::TEXT[]
+    (SELECT array_agg(e.enumlabel::text ORDER BY e.enumsortorder) = ARRAY['pending','approved','rejected']::TEXT[]
       FROM pg_catalog.pg_type t JOIN pg_catalog.pg_namespace n ON n.oid=t.typnamespace
       JOIN pg_catalog.pg_enum e ON e.enumtypid=t.oid
       WHERE n.nspname='public' AND t.typname='cancellation_request_status') IS TRUE

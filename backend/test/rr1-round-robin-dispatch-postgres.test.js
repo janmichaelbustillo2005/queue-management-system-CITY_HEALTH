@@ -480,7 +480,7 @@ describe("RR1 round-robin assignment at registration (isolated PGlite, real back
       const serviceType = services[i % services.length];
       const name = `Burst ${i + 1}`;
       if (i % 3 === 0) return harness.request("POST", "/queue", { token: tokens.frontdesk, body: { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: name, service_type: serviceType } });
-      if (i % 3 === 1) return harness.request("POST", "/queue/website", { body: { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: name, serviceType } });
+      if (i % 3 === 1) return harness.request("POST", "/queue/website", { token: tokens.frontdesk, body: { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: name, serviceType } });
       return harness.request("POST", "/patient-records/visits", { token: tokens.frontdesk, body: {
         firstName: name, lastName: "Concurrent", sex: "Female", birthdate: "1990-01-01", residency: "Purok 1, Poblacion 1, Cabadbaran City, Agusan del Norte", serviceType } });
     });
@@ -574,7 +574,7 @@ describe("RR1 round-robin assignment at registration (isolated PGlite, real back
     for (const service of ["vaccination", "pharmacy", "GP", "__proto__", ""]) {
       const response = await register(`Invalid ${service}`, { service });
       assert.equal(response.status, 400, `${service}: ${response.body.message}`);
-      const website = await h.request("POST", "/queue/website", { body: { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: "Invalid", serviceType: service } });
+      const website = await h.request("POST", "/queue/website", { token: tokens.frontdesk, body: { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: "Invalid", serviceType: service } });
       assert.equal(website.status, 400, service);
       const records = await h.request("POST", "/patient-records/visits", { token: tokens.frontdesk, body: {
         firstName: "Invalid", lastName: "Service", sex: "Female", birthdate: "1990-01-01", residency: "Purok 1, Poblacion 1, Cabadbaran City, Agusan del Norte", serviceType: service } });
@@ -611,7 +611,8 @@ describe("RR1 round-robin assignment at registration (isolated PGlite, real back
     const desks = [h, backend(), backend()];
     const services = ["medical_consultation", "mental_healthcare", "medical_documentation", "marriage_preparation"];
     const responses = await Promise.all(Array.from({ length: 24 }, (_, i) => desks[i % 3].request("POST", "/queue",
-      { token: tokens.frontdesk, body: { fullName: `Simultaneous ${i}`, service_type: services[i % services.length] } })));
+      { token: tokens.frontdesk, body: { fullName: `Simultaneous ${i}`, residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte",
+        service_type: services[i % services.length] } })));
     assert.deepEqual(responses.map((r) => r.status), Array(24).fill(200), JSON.stringify(responses.map((r) => r.body?.message)));
     const rows = (await db.query("SELECT queue_number, service_type FROM public.patients ORDER BY id")).rows;
     assert.equal(new Set(rows.map((row) => row.queue_number)).size, 24);

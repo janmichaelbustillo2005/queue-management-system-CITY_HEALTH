@@ -130,8 +130,9 @@ function backendFor(db) {
   const auth = loadModule("src/middleware/auth.js", { jsonwebtoken: jwt, "../config/env": { jwtSecret: SECRET }, "../services/presenceService": presence });
   let chain;
   const logs = [];
-  const router = { use: (...handlers) => { chain = handlers; }, get: (_path, handler) => chain.push(handler) };
-  loadModule("src/routes/records.js", { express: { Router: () => router }, "../middleware/auth": auth, "../config/env": {}, "../lib/supabase": supabase },
+  const router = { use: (...handlers) => { chain = handlers; }, get: (route, handler) => { if (route === "/:category") chain.push(handler); } };
+  loadModule("src/routes/records.js", { express: { Router: () => router }, "../middleware/auth": auth, "../config/env": {}, "../lib/supabase": supabase,
+    "../services/unservedPatientsService": { listUnservedPatients: async () => ({ rows: [], total: 0 }) } },
     { console: { warn: (...args) => logs.push(args.join(" ")), error: (...args) => logs.push(args.join(" ")) } });
   // Same steps as POST /auth/login after the password check (routes/index.js).
   async function login(idNum) {
@@ -256,7 +257,7 @@ describe("Phase B.2 Records compatibility (PostgreSQL)", { skip: unavailable }, 
 
     test("3. every category returns the documented contract", async () => {
       await backend.login("superadmin");
-      for (const category of ["patients", "staff", "accounts", "activity"]) {
+      for (const category of ["patients", "staff", "activity"]) {
         const result = await records(db, category);
         assert.deepEqual(Object.keys(result).sort(), ["limit", "observed_at", "page", "rows", "total"], category);
         assert.equal(result.page, 1);
@@ -381,7 +382,7 @@ describe("Phase B.2 Records compatibility (PostgreSQL)", { skip: unavailable }, 
       const superadmin = await backend.login("superadmin");
       const doctor = await backend.login("admin1");
       const frontdesk = await backend.login("frontdesk");
-      for (const category of ["patients", "staff", "accounts", "activity"]) {
+      for (const category of ["patients", "staff", "activity"]) {
         assert.equal((await backend.get(null, category)).code, 401, category);
         assert.equal((await backend.get(doctor.token, category)).code, 403, category);
         assert.equal((await backend.get(frontdesk.token, category)).code, 403, category);
@@ -390,6 +391,7 @@ describe("Phase B.2 Records compatibility (PostgreSQL)", { skip: unavailable }, 
         assert.ok(Array.isArray(ok.body.rows));
         assert.equal(ok.headers["Cache-Control"], "no-store");
       }
+      assert.equal((await backend.get(superadmin.token, "accounts")).code, 404, "the retired Accounts view is not served");
       assert.equal((await backend.get(jwt.sign({ id_num: "superadmin", role: "superadmin", jti: randomUUID() }, "wrong-secret"), "patients")).code, 403);
       const forged = jwt.sign({ id_num: "admin1", role: "superadmin", doctor_name: "Doctor 1", jti: doctor.claims.jti }, SECRET);
       assert.equal((await backend.get(forged, "patients")).code, 401, "a role claim not matching the stored account is refused");

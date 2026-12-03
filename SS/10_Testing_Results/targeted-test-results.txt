@@ -1,12 +1,13 @@
-﻿Fresh focused test results — 3 December 2026 (Asia/Manila)
-All group counts overlap the complete suite; do not add them to full-suite totals.
+Fresh focused test results — 3 December 2026 (Asia/Manila)
+All group counts overlap the complete suite; do not add them to full-suite totals. Backend PGlite integration tests were enabled with a temporary package outside the repository (`PHASE2_PGLITE_MODULE` points to `%TEMP%\qms-pglite-isolated\node_modules\@electric-sql\pglite`).
 
-Backend password policy/routes/middleware/recovery: node --test test/password-management-policy.test.js test/password-management-routes.test.js test/mandatory-password-middleware.test.js test/password-recovery-database.test.js (cwd backend): 9 total, 8 passed, 0 failed, 1 skipped (isolated PGlite unavailable).
-Backend Doctor Analytics: node --test test/doctor-analytics.test.js test/doctor-analytics-routes.test.js test/doctor-analytics-postgres.test.js (cwd backend): 15 total, 14 passed, 0 failed, 1 skipped (isolated PGlite unavailable).
-Backend Unserved: node --test test/unserved-patients.test.js (cwd backend): 5/5 passed.
-Backend Priority/Front Desk queue: node --test test/priority-visibility.test.js test/frontdesk-patient-management.test.js (cwd backend): 10/10 passed.
-Recovery migration verifier contracts: node --test test/recovery-migration-verifiers.test.js (cwd backend): 3/3 passed; these are static/source checks, not SQL engine execution.
-Frontend analytics/records/priority: node --test test/doctor-analytics.test.cjs test/records-table.test.cjs test/records-filters.test.cjs test/priority-visibility.test.cjs (cwd frontend): 36/36 passed.
-Frontend Priority/Status layout: node --test test/patient-queue-table-layout.test.cjs (cwd frontend): 1/1 passed.
-Frontend recovery challenge handoff and resend request failure: node --test test/forgot-password.test.cjs (cwd frontend): 2/2 passed.
-Full runs: backend 855 tests, 848 passed, 0 failed, 7 skipped; frontend 600 tests, 600 passed, 0 failed, 0 skipped. See backend-test-results.txt and frontend-test-results.txt.
+Backend password/recovery SQL, AR1, Doctor Analytics SQL: focused PGlite run, 11/11 passed.
+Recovery migration verifiers and guarded ER1 rollback: focused PGlite run, 4/4 passed.
+Phase B.2 records: focused PGlite run, 28/28 passed.
+RR1 round-robin dispatch: focused PGlite run, 36/36 passed.
+WPS-A aging: focused PGlite run, 11/11 passed.
+Frontend Doctor Analytics, Records filters/tables, and Priority: 36/36 passed.
+Frontend Priority/Status layout: 1/1 passed.
+Frontend forgot-password challenge handoff/resend error handling: 2/2 passed.
+PHPMailer offline environment checks: 18/18 assertions passed. Branding/MIME checks: 126/126 assertions passed. A local mailer HTTP request with the correct local token and an empty JSON body returned HTTP 400; no message entered the send path and no email was sent.
+Complete runs: backend 1,176 passed / 0 failed / 0 runner-reported skipped, with 28 additional nested PostgreSQL-only scenarios explicitly marked `# SKIP`; frontend 600/600 passed / 0 failed / 0 skipped. See `backend-test-results.txt`, `frontend-test-results.txt`, and [postgres-connection-gated-tests.md](postgres-connection-gated-tests.md). The nested skips require independent PostgreSQL 17 connections and do not count as passed.

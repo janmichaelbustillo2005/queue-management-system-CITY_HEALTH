@@ -1,4 +1,8 @@
-# Restored SQL source report — 2 December 2026
+# Current SQL restoration status — 3 December 2026
+
+The restored files described below remain present in the approved HEAD. The two files directly tied to the reported `ENOENT` failures are `20261010-phase2-consultation-lifecycle.sql` and `20261029-wps-a-call-aging.sql`; their byte-identical historical Git provenance and hashes are listed below. The fresh full backend suite now reports 848 passed, 0 failed, 7 skipped out of 855. All seven skips are database/runtime-dependent; see [final-test-summary.md](final-test-summary.md). No restored migration file was executed during this follow-up.
+
+# Historical restoration report — 2 December 2026
 
 The reported backend test failures referenced SQL files absent from `backend/scripts`. Git history confirmed the files were removed in commit `ffd845c3f34c2bf0ef2fdfb2292c262a590db1a3`, titled **“chore(scripts): move the applied database scripts out of the repository.”** That commit states the scripts were applied manually in Supabase and retained in Git history. Restoration copied the exact blobs from the parent of that commit; no SQL was reconstructed, substituted, or executed.
 

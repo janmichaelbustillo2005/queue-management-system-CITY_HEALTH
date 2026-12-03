@@ -1,4 +1,36 @@
-# AR1, PM1, and ER1 migration readiness — 2 December 2026
+# Current migration readiness — 3 December 2026
+
+## Decision
+
+**Not ready for production execution. No migrations were run.** The configured Supabase endpoint could not be reached for today’s read-only probe, and no disposable PostgreSQL/PGlite database or verified backup/restore path is available. The 2 December remote schema findings below are historical evidence only and are not treated as today’s confirmed state. The target project’s production/development designation is not established.
+
+## Confirmed prerequisite source and order
+
+The original baseline `backend/supabase/City_health--Queuing.sql` defines the `cancellation_request_status` enum and `account_cancellation_requests` table. The same table definition appears in the standalone `backend/scripts/add-account-cancellation-requests.sql`, with supporting indexes. Git history shows the standalone file was introduced in HEAD `97a536d`; it is an extracted candidate, not a historical versioned migration. The canonical full baseline installer includes `TRUNCATE public.counters` and must never be run against an existing database. The extracted standalone prerequisite was source-compared and statically tested; it was not applied.
+
+Proposed dependency order, subject to a database rehearsal:
+
+1. Confirm Phase A session objects and EP1 `display_name` prerequisites. Inspect the cancellation-request catalog; apply the standalone prerequisite only if the exact type/table/columns are absent and the reviewed target is correct.
+2. Run `20261110-ar1-preflight.sql`; apply AR1 only if it is absent and every prerequisite passes; run `20261110-ar1-verify.sql`.
+3. Run `20261127-pm1-preflight.sql`; apply PM1 only after AR1/Phase A/EP1 verify; run `20261127-pm1-verify.sql`.
+4. Run `20261201-er1-preflight.sql`; apply ER1 only after PM1/AR1/session dependencies verify; run `20261201-er1-verify.sql`.
+
+New read-only prerequisite/AR1/PM1/ER1 verification scripts and a guarded ER1 rollback are prepared. Static contract tests pass, but no new SQL script has been parsed or exercised by a PostgreSQL engine. The rollback refuses to remove populated recovery data and retains the recovery audit table; it remains an unreviewed candidate and is not authorized to run.
+
+Production execution still requires the exact Supabase project identity, a disposable baseline-compatible rehearsal database, a protected backup/restore plan, passing pre/post checks, and a separate explicit production-migration approval. Do not reset, truncate, or seed production records.
+
+## Current environment evidence
+
+- Local `.env` files have the expected recovery and SMTP key names. Local recovery is disabled. Backend/mailer service-token values match; values are not recorded. Local mailer URL points to `127.0.0.1:4187`, but no service was listening there. SMTP credential presence does not prove validity or sender authorization.
+- `render.yaml` provisions the Node backend only; it does not provision a PHP mailer or recovery secrets. Hosted environment status is unknown.
+- The code repository contains no deployed frontend URL. No hosted password, database, or recovery request was made.
+- PHP offline environment checks passed 18/18; branded MIME checks passed 126/126. Neither contacted SMTP.
+
+The detailed previous read-only report below is dated 2 December 2026 and must be read as historical, not freshly confirmed.
+
+---
+
+# Historical migration-readiness snapshot — 2 December 2026
 
 ## Current status
 

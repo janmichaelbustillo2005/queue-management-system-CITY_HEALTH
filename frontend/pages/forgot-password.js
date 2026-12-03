@@ -49,10 +49,12 @@ export default function ForgotPasswordPage() {
   async function resend() {
     if (busy || cooldown > 0 || !challenge) return;
     setBusy(true); setMessage("");
-    const result = await request("/auth/recovery/resend", { method: "POST", authToken: null, body: JSON.stringify({ challenge_id: challenge }) });
-    setBusy(false);
-    if (result.success) { setChallenge(result.challenge_id || challenge); setCooldown(result.cooldown || 60); setCode(""); setMessage(result.message || "If the email address is associated with an eligible account, a verification code will be sent."); }
-    else setMessage(result.message || result.error || "Recovery is temporarily unavailable.");
+    try {
+      const result = await request("/auth/recovery/resend", { method: "POST", authToken: null, body: JSON.stringify({ challenge_id: challenge }) });
+      if (result.success) { setChallenge(result.challenge_id || challenge); setCooldown(result.cooldown || 60); setCode(""); setMessage(result.message || "If the email address is associated with an eligible account, a verification code will be sent."); }
+      else setMessage(result.message || result.error || "Recovery is temporarily unavailable.");
+    } catch (_error) { setMessage("Recovery is temporarily unavailable."); }
+    finally { setBusy(false); }
   }
   const titles = { email: "Forgot Password?", code: "Verify OTP", password: "Create New Password", complete: "Password reset" };
   return <><Head><title>{titles[step]} | {OFFICE_IDENTITY.fullName}</title></Head>

@@ -1,6 +1,9 @@
--- Account Cancellation Requests (Doctor → Super Admin)
+-- Account Cancellation Requests (Doctor -> Super Admin)
 -- Stores pending/approved/rejected doctor account cancellation requests.
 -- Accounts are NOT deleted until a Super Admin approves the request.
+-- The enum and table definition match the original baseline in
+-- backend/supabase/City_health--Queuing.sql. This standalone prerequisite is safe to review
+-- independently; do not run the complete baseline installer against an existing database.
 
 DO $$ BEGIN
     CREATE TYPE cancellation_request_status AS ENUM ('pending', 'approved', 'rejected');

@@ -1,5 +1,17 @@
 # Revision 18 audit evidence
 
+## Current update — 3 December 2026 (Asia/Manila)
+
+Two fresh captures were added to `02_E5_Priority_Visibility`: an observed synthetic before screenshot and a current-source fixed screenshot. They compare the same eight synthetic visits. The current table assigns 18% width to Priority and keeps Status in its own column. No responsive capture was made after the browser session detected user input.
+
+Fresh complete results: backend 848 passed / 0 failed / 7 database-dependent skips; frontend 600 passed / 0 failed; frontend production build passed. PHPMailer offline checks passed 18 environment and 126 branding/MIME assertions. They did not send email. See [final-test-summary.md](10_Testing_Results/final-test-summary.md) and [mailer-verification.md](10_Testing_Results/mailer-verification.md).
+
+The recovery resend error path is now covered by a frontend regression test. Read-only AR1/PM1/ER1 preflight and verification scripts and a guarded ER1 rollback have been prepared, but no SQL rehearsal or migration was possible. Existing backend recovery integration tests were skipped because no isolated PostgreSQL/PGlite runtime was available. No production migration, password change, synthetic production write, SMTP send, or deployment was made.
+
+The deployed frontend URL was not available in the repository, and the configured Supabase endpoint was unreachable for a fresh read-only probe. Hosted functionality and database status remain unverified. See the current status section in [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md) and [migration-readiness.md](10_Testing_Results/migration-readiness.md).
+
+The 2 December capture count and status below are historical. Existing evidence remains synthetic where stated; new captures are not proof of hosted or database-backed functionality.
+
 Approved source follow-up on 2 December 2026 corrected the recovery challenge response, added the resend countdown and endpoint limits, fixed password verification for recovery-email enrollment, and aligned current-day serving classification between analytics reports. See the follow-up section in [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md). No production migration, live email, hosted request, synthetic record insertion, or screenshot capture was performed. Fresh automated results and remaining migration blockers are recorded in [test-summary.md](10_Testing_Results/test-summary.md).
 
 Later approved work restored the SQL scripts required by automated checks and widened the Front Desk Priority column while preserving the existing table width. Current full-suite results and the restored-file provenance are in [test-summary.md](10_Testing_Results/test-summary.md) and [restored-sql-files-report.md](10_Testing_Results/restored-sql-files-report.md). Migration dependencies and readiness blockers are in [migration-readiness.md](10_Testing_Results/migration-readiness.md). Migration rehearsal, live email delivery, and fresh browser screenshots remain unavailable; no production database changes were made.

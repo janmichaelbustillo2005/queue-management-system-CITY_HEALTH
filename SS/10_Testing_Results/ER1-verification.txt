@@ -1,0 +1,7 @@
+ER1 verification status — 3 December 2026
+
+NOT EXECUTED against any database. The configured Supabase endpoint was unreachable from this environment, Docker/PostgreSQL were unavailable, and no isolated PostgreSQL/PGlite runtime was available.
+
+Prepared read-only checks: backend/scripts/20261201-er1-preflight.sql and backend/scripts/20261201-er1-verify.sql. A guarded rollback candidate is backend/scripts/20261201-er1-rollback.sql; it stops when email/challenge/grant/outbox data exists and intentionally retains the recovery audit table. Neither migration nor rollback was executed or rehearsed.
+
+The recovery route is present in source and the real HTTP/SQL test covers challenge IDs, generic account responses, resend cooldown/replacement OTP, OTP expiry/attempt limits, single use, reset authorization, and session revocation. That end-to-end test was skipped because PGlite is unavailable. No SMTP email was sent or received. Production status remains unverified; no ER1 migration was applied.

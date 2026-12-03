@@ -1,5 +1,16 @@
 # Screenshot inventory — revision 18 audit
 
+## Fresh additions — 3 December 2026 (Asia/Manila)
+
+| File | Evidence | Environment / limitation | Suggested manuscript caption |
+|---|---|---|---|
+| `02_E5_Priority_Visibility/Priority_Status_Column_Before.png` | Actual rendered Front Desk Patient Management page before the current width correction; shows the narrow Priority header crowding. | Existing isolated synthetic fixture, eight in-memory synthetic queue rows; old frontend source snapshot; no database or real patient data. Browser capture is 1071×810. | Front Desk Patient Management showing the earlier crowded Priority column. |
+| `02_E5_Priority_Visibility/Priority_Status_Column_Fixed.png` | Actual rendered current-source page after the width correction; Priority label/badge and Status remain in distinct cells. | Same isolated synthetic fixture; mocked API/auth; current source; browser capture is 1536×816. | Front Desk Patient Management after separating Priority and Status columns. |
+
+No responsive capture was saved. The computer-use session detected manual input and showed the IDE as the active window, so further browser interaction stopped. These captures establish a local visual comparison only; they do not establish hosted or database-backed behavior. No password, OTP, token, SMTP credential, or real patient data appears.
+
+The count and statements below describe the earlier 2 December inventory and are retained as historical notes, not as the current fresh-capture total.
+
 Approved follow-up source changes were made 2 December 2026. Existing captures were preserved; no new captures were taken because the authenticated application backend and isolated local demo database were unavailable. The existing screenshots do not demonstrate the follow-up behavior. See [IMPLEMENTATION_AUDIT.md](IMPLEMENTATION_AUDIT.md) and [test-summary.md](10_Testing_Results/test-summary.md) for verified source and suite results.
 
 The approved Front Desk Priority width change has no new screenshot: the localhost frontend's configured API is unavailable and the existing browser fixture mocks application data. Password recovery still lacks verified database/email delivery. Existing captures are retained without relabeling them as evidence of these changes. No new screenshot was captured during this run.

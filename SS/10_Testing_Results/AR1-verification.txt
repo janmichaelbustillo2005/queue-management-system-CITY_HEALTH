@@ -1,0 +1,8 @@
+AR1 verification status — 3 December 2026
+
+NOT EXECUTED against any database. The configured Supabase endpoint was unreachable from this environment, Docker/PostgreSQL were unavailable, and no isolated PostgreSQL/PGlite runtime was available.
+
+Prepared read-only checks: backend/scripts/20261110-ar1-preflight.sql and backend/scripts/20261110-ar1-verify.sql.
+Dependency: Phase A session schema and the account_cancellation_requests table. The table/type definition is in the original baseline backend/supabase/City_health--Queuing.sql. The full baseline installer also truncates counters and must not be run against an existing database. The standalone backend/scripts/add-account-cancellation-requests.sql is an extracted prerequisite candidate and has not been applied.
+
+Production status remains unknown as of this run; the 2 December read-only report found the AR1 columns/functions absent, but that result could not be refreshed today. No AR1 migration was applied.

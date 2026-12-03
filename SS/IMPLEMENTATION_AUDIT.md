@@ -1,3 +1,36 @@
+# Current status update — 3 December 2026 (Asia/Manila)
+
+This update supersedes the 2 December snapshot below wherever the two differ. The source tree was clean at the start of this approved follow-up on `main`, HEAD `97a536dd38e258b254ec34f7d9c0fe2c3d185231`, one commit ahead of `origin/main`. That commit already included the challenge-ID response, resend UI, priority width change, restored historical SQL, and previous screenshots/logs. Fresh tests below are from this follow-up; prior figures are historical.
+
+| Checklist item | Current finding | Status |
+|---|---|---|
+| Resolve missing database prerequisites | Canonical `account_cancellation_requests` definition found in `backend/supabase/City_health--Queuing.sql`; the full baseline installer truncates counters. Its standalone extracted prerequisite is present but unapplied. Fresh remote schema probe was blocked. | Blocked on target access and isolated rehearsal |
+| Apply and verify AR1 | AR1 preflight and new read-only verifier prepared. No database available; no migration run. | Not applied |
+| Apply and verify PM1 | PM1 preflight and new read-only verifier prepared. Real SQL password acceptance test skipped for missing PGlite. | Not applied |
+| Apply and verify ER1 | New ER1 preflight/verifier and guarded rollback prepared. No DB rehearsal or live apply. | Not applied |
+| Successful Change Password | Route/model tests pass; real HTTP/SQL persistence and old-session invalidation test is skipped. | Partial; live/SQL verification pending |
+| Successful Reset Staff Password | Unit/model checks pass; real temporary sign-in, forced change, DB hash, and audit check is skipped. | Partial; live/SQL verification pending |
+| Forced password change | Middleware tests pass; real database flow is part of the skipped integration case. | Partial |
+| Recovery challenge ID | Current backend returns `challenge_id`; frontend retains/submits it. A page test verifies the returned ID is passed to OTP verification. Full SQL acceptance was not run. | Source/UI contract verified; integration pending |
+| Resend OTP button | Current UI has a 60-second countdown. Fixed a rejected-request path that left the UI busy; two regression tests cover cooldown label and failure recovery. Backend cooldown/replacement SQL remains unrun. | Source/UI contract verified; integration pending |
+| Recovery environment variables | Local keys are present and token values match, but recovery is deliberately disabled until ER1 and mail dependencies are ready. Hosted values are unknown. | Partial |
+| PHPMailer/SMTP | Offline PHP checks pass 18/18 and 126/126. Local mailer is not listening; no live SMTP or hosted mailer. | Partial |
+| Actual OTP email receipt | No message sent and no authorized test inbox supplied. | Not verified |
+| Complete Forgot Password flow | Source and SQL integration test exist; PGlite flow skipped; no actual mail receipt or reset/login acceptance. | Not verified end to end |
+| Priority/Status separation | Current source reserves 18% for Priority, maintains 100% total width, has a separate Status column, and includes a regression test. Before/fixed screenshots were visually compared using synthetic fixture data. | Verified locally with synthetic fixture |
+| Restore two missing SQL files | `20261010-phase2-consultation-lifecycle.sql` and `20261029-wps-a-call-aging.sql` restored from historical Git blobs in the existing commit; additional historical dependencies are listed in the restoration report. | Restored; full backend suite passes with database skips |
+| Populated Doctor Analytics | Backend/frontend analytics checks pass, but no actual populated live view was available. | Not verified with populated app data |
+| Populated Unserved view | Classifier checks pass, but no actual populated live view was available. | Not verified with populated app data |
+| Backend/frontend tests | Backend 848 passed, 0 failed, 7 skipped; frontend 600 passed, 0 failed; production build passed. | Pass with database integration skipped |
+| Fresh screenshots | Two new synthetic Priority comparison screenshots saved. Responsive and successful password/recovery/analytics/unserved/live-email figures remain outstanding. | Partial |
+| Actual hosted functionality | Repository has no deployed frontend URL; configured Supabase endpoint could not be reached today. No hosted read/write or deployment. | Not verified |
+
+The approved local changes in this follow-up are the resend error-state fix, focused frontend regression tests, migration preflight/verification/rollback preparation, and updated evidence reports. No production migration, SMTP send, user credential change, patient write, commit, push, or deployment was performed. Production migration and deployment approvals remain separate.
+
+Fresh run details and limitations are in [final-test-summary.md](10_Testing_Results/final-test-summary.md). Migration readiness is in [migration-readiness.md](10_Testing_Results/migration-readiness.md). The two new captures are listed in [SCREENSHOT_INVENTORY.md](SCREENSHOT_INVENTORY.md).
+
+---
+
 # Implementation audit — manuscript revision 18
 
 ## Approved follow-up — 2 December 2026

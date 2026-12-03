@@ -9,6 +9,14 @@ async function recoveryDatabase({PGlite,dir,recipient='synthetic@example.invalid
   const installed=[];
   async function install(name){await db.exec(readScript(name));installed.push(name);}
   await install('add-account-cancellation-requests.sql');
+  async function assertMigrationChecks(name) {
+    const result=await db.exec(readScript(name));
+    const rows=result.find(r=>r.rows?.some(row=>Object.hasOwn(row,'all_pass')))?.rows;
+    if(!rows?.length||rows.some(row=>row.all_pass!==true||Number(row.failed_count)!==0))
+      throw Error(`${name} failed isolated catalog verification`);
+    return rows;
+  }
+  await assertMigrationChecks('20261203-account-cancellation-prerequisite-preflight.sql');
   const bcrypt=require('bcryptjs');
   const accounts={};
   for(const [id,role,doctor] of [['superadmin','superadmin',null],['frontdesk','admin',null],['admin1','admin','Doctor 1'],['admin2','admin','Doctor 2'],['admin3','admin','Doctor 3']]) {
@@ -19,9 +27,14 @@ async function recoveryDatabase({PGlite,dir,recipient='synthetic@example.invalid
   const ar1Checks=ar1.find(r=>r.rows?.[0]?.check_name)?.rows;
   if(!ar1Checks?.every(r=>r.passed)) throw Error('AR1 preflight failed');
   await install('20261110-ar1-staff-archive.sql');
+  await assertMigrationChecks('20261110-ar1-verify.sql');
   await install('20261111-ep1-staff-display-name.sql');
+  await db.exec(readScript('20261127-pm1-preflight.sql'));
   await install('20261127-pm1-password-management.sql');
+  await assertMigrationChecks('20261127-pm1-verify.sql');
+  await assertMigrationChecks('20261201-er1-preflight.sql');
   await install('20261201-er1-email-recovery.sql');
+  await assertMigrationChecks('20261201-er1-verify.sql');
   // Remaining real queue migrations are for the browser demo only.
   for(const name of ['20261023-phase-b2-records.sql','20261025-c1-atomic-call.sql','20261022-f5-requeue-terminal-recovery.sql','20261025-w1-atomic-cancel.sql','20261103-patient-records.sql','20261109-rr1-round-robin-dispatch.sql','20261111-fc1-front-desk-confirmation.sql','20261113-oc1-one-confirmation-per-doctor.sql','20261114-ph1-patient-history.sql']) await install(name);
   await db.query('UPDATE public.users SET email=$1,email_verified_at=now() WHERE id_num=$2',[recipient,'admin1']);

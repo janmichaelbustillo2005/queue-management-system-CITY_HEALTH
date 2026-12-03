@@ -1,7 +1,6 @@
-UTC: 2026-12-02T07:31:23.583Z
-PHP runtime 8.2.12
-Command: C:/xampp/php/php.exe mailer/test/environment-test.php
-PASS: 18 environment-loading checks. No email was sent.
-
-Command: C:/xampp/php/php.exe mailer/test/branding-test.php
-PASS: 126 offline branding and MIME checks. No email was sent.
+﻿Date: 2026-12-03 (Asia/Manila)
+PHP runtime: 8.2.12
+Environment command: C:/xampp/php/php.exe mailer/test/environment-test.php
+Result: 18/18 assertions passed. No email was sent.
+Branding command: C:/xampp/php/php.exe mailer/test/branding-test.php
+Result: 126/126 assertions passed. MIME composed offline; no SMTP connection and no inbox receipt.

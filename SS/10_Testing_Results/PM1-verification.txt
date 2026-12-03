@@ -1,0 +1,7 @@
+PM1 verification status — 3 December 2026
+
+NOT EXECUTED against any database. The configured Supabase endpoint was unreachable from this environment, Docker/PostgreSQL were unavailable, and no isolated PostgreSQL/PGlite runtime was available.
+
+Prepared read-only checks: backend/scripts/20261127-pm1-preflight.sql and backend/scripts/20261127-pm1-verify.sql. PM1 depends on Phase A session revocation, AR1 archive fields, and EP1 display_name.
+
+The focused password-policy/routes/middleware group passed 8/8 unit/model tests. The real HTTP/SQL acceptance test covering password change, staff reset, forced password change, session invalidation, and audit logging was skipped because PGlite is unavailable. Production status remains unverified; no PM1 migration was applied.

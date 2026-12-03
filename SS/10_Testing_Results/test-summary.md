@@ -1,5 +1,9 @@
 # Test summary for manuscript revision 18
 
+## Current verification — 3 December 2026
+
+See [final-test-summary.md](final-test-summary.md) for the fresh commands, counts, skips, focused overlapping groups, and execution limits. Current full runs: backend 848 passed / 0 failed / 7 skipped; frontend 600 passed / 0 failed / 0 skipped; frontend production build passed. The 2 December results below are historical.
+
 ## Approved follow-up — 2 December 2026
 
 This was the first-run snapshot after the initial audit. It is superseded by **Latest approved verification** below: the classifier expectation was updated, historical SQL dependencies restored, and the full backend suite rerun successfully. It is retained as an execution history; do not treat its “rerun is pending” statement as current status.

@@ -120,7 +120,7 @@ describe("D1 shared queue through the real backend", { skip: f.unavailable }, ()
         assert.equal(display.dispatch_mode, "shared");
         assert.equal(display.all_serving.find((row) => row.id === id).counter_name, doctor);
         const spoken = display.voice_announcements.filter((event) => event.id === id);
-        assert.deepEqual(spoken.map((event) => [event.event_type, event.counter_name]), [["accept", doctor], ["recall", doctor]]);
+        assert.deepEqual(spoken.map((event) => [event.event_type, event.counter_name]), [["call", doctor], ["recall", doctor]]);
         expectStatus(await post(h, docToken(tokens, doctor), "/queue/complete", { patient_id: id }), 200);
         const done = await patient(db, id);
         assert.equal(done.status, "completed");
@@ -186,30 +186,31 @@ describe("D1 shared queue through the real backend", { skip: f.unavailable }, ()
       for (let attempt = 0; attempt < 10; attempt += 1) {
         const head = await queueHead(backend, docToken(tokens, doctor));
         const response = await call(backend, docToken(tokens, doctor), head.id);
-        if (response.status === 200) return head.id;
+        if (response.status === 200) return { id: head.id, backend };
       }
       throw new Error(`${doctor} could not pick up a patient`);
     };
     const picked = await Promise.all(DOCTORS.map((doctor, i) => pickup(backends[i], doctor)));
-    assert.deepEqual([...picked].sort((a, b) => a - b), ids.slice(0, 3), "the three highest-ranked visits, each once");
+    const pickedIds = picked.map((item) => item.id);
+    assert.deepEqual([...pickedIds].sort((a, b) => a - b), ids.slice(0, 3), "the three highest-ranked visits, each once");
     const ptr = await pointers(db);
-    assert.deepEqual(DOCTORS.map((doctor) => ptr[doctor]), picked);
-    for (const [i, doctor] of DOCTORS.entries()) assert.equal((await patient(db, picked[i])).counter_id, doctor);
+    assert.deepEqual(DOCTORS.map((doctor) => ptr[doctor]), pickedIds);
+    for (const [i, doctor] of DOCTORS.entries()) assert.equal((await patient(db, pickedIds[i])).counter_id, doctor);
     // A busy doctor cannot take a fourth patient.
     expectStatus(await call(h, tokens.superadmin, ids[3], "Doctor 1"), 400, /already serving/);
     for (const [i, doctor] of DOCTORS.entries()) {
-      expectStatus(await post(h, docToken(tokens, doctor), "/queue/accept", { patient_id: picked[i] }), 200);
-      expectStatus(await post(h, docToken(tokens, doctor), "/queue/start", { patient_id: picked[i] }), 200);
+      // A doctor calling their own queue head accepts the call as part of the pickup.
+      expectStatus(await post(picked[i].backend, docToken(tokens, doctor), "/queue/start", { patient_id: pickedIds[i] }), 200);
     }
-    const busy = { d1: await patient(db, picked[0]), d3: await patient(db, picked[2]) };
-    expectStatus(await post(h, tokens.admin2, "/queue/complete", { patient_id: picked[1] }), 200);
-    assert.deepEqual(await pointers(db), { "Doctor 1": picked[0], "Doctor 2": null, "Doctor 3": picked[2] });
-    assert.deepEqual(await patient(db, picked[0]), busy.d1, "Doctor 1's consultation is unchanged");
-    assert.deepEqual(await patient(db, picked[2]), busy.d3, "Doctor 3's consultation is unchanged");
+    const busy = { d1: await patient(db, pickedIds[0]), d3: await patient(db, pickedIds[2]) };
+    expectStatus(await post(picked[1].backend, tokens.admin2, "/queue/complete", { patient_id: pickedIds[1] }), 200);
+    assert.deepEqual(await pointers(db), { "Doctor 1": pickedIds[0], "Doctor 2": null, "Doctor 3": pickedIds[2] });
+    assert.deepEqual(await patient(db, pickedIds[0]), busy.d1, "Doctor 1's consultation is unchanged");
+    assert.deepEqual(await patient(db, pickedIds[2]), busy.d3, "Doctor 3's consultation is unchanged");
     expectStatus(await call(h, tokens.superadmin, ids[3], "Doctor 2"), 200);
     assert.equal((await patient(db, ids[3])).counter_id, "Doctor 2");
     await assertConsistent(db);
-    evidence.threeDoctors = { picked, afterComplete: await pointers(db) };
+    evidence.threeDoctors = { picked: pickedIds, afterComplete: await pointers(db) };
   });
 
   test("W1 Cancel and F5 Requeue after flexible assignment release only the actual doctor's counter", async () => {
@@ -244,13 +245,17 @@ describe("D1 shared queue through the real backend", { skip: f.unavailable }, ()
     assert.equal((await patient(db, w)).counter_id, null, "no doctor attributed to a visit nobody called");
     assert.deepEqual(await pointers(db), { "Doctor 1": b, "Doctor 2": c, "Doctor 3": null });
 
-    // Requeue: back to the shared queue with no doctor, then callable by any free doctor.
+    // Cancelled visits stay permanent; an eligible legacy completion tests F5's counter release.
     expectStatus(await post(h, tokens.admin1, "/queue/requeue", { patient_id: w }), 403, /re-queue/);
-    expectStatus(await post(h, tokens.admin3, "/queue/requeue", { patient_id: a }), 200);
-    const requeued = await patient(db, a);
+    expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: a }), 409, /cancellation is permanent/i);
+    const legacy = await f.makeLegacyCompleted(db, { name: "D1 legacy completion", ticket: "D1-900", doctor: "Doctor 3" });
+    await db.observer.query("UPDATE public.counters SET current_patient_id = $1 WHERE id_num = 'Doctor 3'", [legacy]);
+    expectStatus(await post(h, tokens.admin3, "/queue/requeue", { patient_id: legacy }), 200);
+    expectStatus(await post(h, tokens.frontdesk, "/queue/confirm", { patient_id: legacy }), 200);
+    const requeued = await patient(db, legacy);
     assert.deepEqual([requeued.status, requeued.counter_id, requeued.called_at], ["waiting", null, null]);
     assert.deepEqual(await pointers(db), { "Doctor 1": b, "Doctor 2": c, "Doctor 3": null });
-    expectStatus(await call(h, tokens.superadmin, a, "Doctor 3"), 200);
+    expectStatus(await call(h, tokens.superadmin, legacy, "Doctor 3"), 200);
     expectStatus(await post(h, tokens.admin2, "/queue/complete", { patient_id: c }), 400, /Accept/);
     await assertConsistent(db);
     evidence.cancelRequeue = { cancelled: { status: cancelled.status, counter_id: cancelled.counter_id }, pointers: await pointers(db) };
@@ -299,7 +304,10 @@ describe("D1 shared queue through the real backend", { skip: f.unavailable }, ()
       // A legacy Phase 2.1 reservation: the visit waits with a doctor and that doctor's pointer.
       const reserved = ids[Math.floor(random() * ids.length)];
       const holder = DOCTORS[Math.floor(random() * 3)];
-      await db.observer.query("UPDATE public.patients SET counter_id = $2 WHERE id = $1", [reserved, holder]);
+      // Preserve the historical confirmation while creating this pre-OC1 reservation state.
+      await db.observer.query("ALTER TABLE public.patients DISABLE TRIGGER patients_one_confirmation_per_doctor");
+      try { await db.observer.query("UPDATE public.patients SET counter_id = $2 WHERE id = $1", [reserved, holder]); }
+      finally { await db.observer.query("ALTER TABLE public.patients ENABLE TRIGGER patients_one_confirmation_per_doctor"); }
       await db.observer.query("UPDATE public.counters SET current_patient_id = $1 WHERE id_num = $2", [reserved, holder]);
       const { rows } = await db.observer.query("SELECT * FROM public.patients WHERE status = 'waiting'");
       const waiting = rows.map((row) => ({ ...row, id: Number(row.id), created_at: new Date(row.created_at).toISOString() }));

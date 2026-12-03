@@ -59,14 +59,15 @@ describe("S4: Superadmin account safety", { skip: f.unavailable }, () => {
     assert.equal(Number(await f.one(db, "SELECT count(*) AS value FROM public.users WHERE id_num = 'synthetic-x'")), 0);
     const badRole = await call("PUT", "/users/:id_num", { id: "admin1", body: { role: "owner" } });
     assert.equal(badRole.status, 400);
-    const shortPassword = await call("PUT", "/users/:id_num", { id: "admin1", body: { password: "short", role: "admin", doctor_name: "Doctor 1" } });
-    assert.equal(shortPassword.status, 400);
+    const passwordChange = await call("PUT", "/users/:id_num", { id: "admin1", body: { password: "long-enough-new", role: "admin", doctor_name: "Doctor 1" } });
+    assert.equal(passwordChange.status, 403);
+    assert.match(passwordChange.body.message, /own password change|Super Admin reset/i);
   });
 
   test("ordinary account management still works and doctors cannot use it", async () => {
     expectOk(await call("POST", "/users", { body: { id_num: "synthetic-doc", password: "synthetic-doc-pass", role: "admin", doctor_name: "Doctor 2" } }));
-    expectOk(await call("PUT", "/users/:id_num", { id: "synthetic-doc", body: { password: "synthetic-doc-new", role: "admin", doctor_name: "Doctor 2" } }));
-    assert.equal((await h.request("POST", "/auth/login", { body: { id_num: "synthetic-doc", password: "synthetic-doc-new" } })).status, 200);
+    expectOk(await call("PUT", "/users/:id_num", { id: "synthetic-doc", body: { role: "admin", doctor_name: "Doctor 3" } }));
+    assert.equal((await h.request("POST", "/auth/login", { body: { id_num: "synthetic-doc", password: "synthetic-doc-pass" } })).status, 200);
     assert.equal((await call("DELETE", "/users/:id_num", { id: "synthetic-doc", token: tokens.admin1 })).status, 403);
     expectOk(await call("POST", "/users/:id_num/archive", { id: "synthetic-doc" }));
     expectOk(await call("DELETE", "/users/:id_num", { id: "synthetic-doc" }));

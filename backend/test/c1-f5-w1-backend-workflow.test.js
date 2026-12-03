@@ -33,12 +33,9 @@ async function consulting(h, db, tokens, doctorToken, details) {
   expectStatus(await post(h, doctorToken, "/queue/start", { patient_id: id }), 200);
   return id;
 }
-// Inserts a legacy pre-W1 defect directly: a cancelled visit that a counter still points at.
-async function staleCancelled(db, doctor = "Doctor 3") {
-  const id = Number(await f.one(db, `INSERT INTO public.patients (id_num, queue_number, service_type, status, counter_id,
-      called_at, completed_at, reason, priority_score)
-    VALUES ('Synthetic stale pointer', 'FP-900', 'family_planning', 'cancelled', $1, now() - interval '9 minutes',
-      now() - interval '8 minutes', 'Synthetic', 1) RETURNING id AS value`, [doctor]));
+// Inserts a legacy pre-W1 defect directly: a completed, unstarted visit that a counter still points at.
+async function staleCompleted(db, doctor = "Doctor 3") {
+  const id = await f.makeLegacyCompleted(db, { name: "Synthetic stale pointer", ticket: "FP-900", doctor });
   await db.observer.query("UPDATE public.counters SET current_patient_id = $1 WHERE id_num = $2", [id, doctor]);
   return id;
 }
@@ -67,7 +64,7 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
     assert.equal(serving.status, "serving");
     assert.equal(serving.counter_id, "Doctor 1");
     assert.equal((await pointers(db))["Doctor 1"], id);
-    assert.deepEqual(effects(h, id), { sms: 1, awaiting: true, voice: 0 }, "acceptance, not the call, drives voice");
+    assert.deepEqual(effects(h, id), { sms: 1, awaiting: true, voice: 1 }, "Call records the waiting-room announcement");
 
     const accept = await post(h, tokens.admin1, "/queue/accept", { patient_id: id });
     expectStatus(accept, 200);
@@ -130,7 +127,7 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
     assert.equal(after.consult.consultation_started_at, before.consult.consultation_started_at);
     assert.equal(after.consult.counter_id, "Doctor 3");
     assert.deepEqual(await pointers(db), { "Doctor 1": null, "Doctor 2": null, "Doctor 3": null });
-    assert.deepEqual(effects(h, calledId), { sms: 1, awaiting: false, voice: 0 }, "cancel adds no SMS or voice event");
+    assert.deepEqual(effects(h, calledId), { sms: 1, awaiting: false, voice: 1 }, "cancel adds no SMS or voice event");
     // A repeat Cancel (stale tab) is idempotent and writes nothing.
     const repeat = await post(h, tokens.frontdesk, "/queue/cancel", { patient_id: calledId, reason: "Again" });
     expectStatus(repeat, 200);
@@ -143,33 +140,20 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
     await assertConsistent(db);
   });
 
-  test("Requeue after an authorized Cancel (F5) returns the visit to the back of its tier; it can be called again", async () => {
+  test("A cancelled visit stays permanent and cannot be re-queued", async () => {
     const id = await called(h, db, tokens, { name: "Synthetic GP" });
-    const behind = await register(h, db, tokens.frontdesk, { name: "Synthetic GP behind" });
     expectStatus(await post(h, tokens.admin1, "/queue/cancel", { patient_id: id, reason: "Stepped out" }), 200);
     const cancelled = await patient(db, id);
     h.log.length = 0;
-    expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: id, reason: "Returned" }), 200);
-    assert.ok(h.rpcs().includes("requeue_patient_visit"));
-    assert.ok(!h.rpcs().includes("recover_patient_visit"));
-    const requeued = await patient(db, id);
-    assert.equal(requeued.status, "waiting");
-    assert.equal(requeued.counter_id, null);
-    assert.equal(requeued.called_at, null);
-    assert.ok(Date.parse(requeued.created_at) > Date.parse(cancelled.created_at));
-    assert.deepEqual(effects(h, id), { sms: 0, awaiting: false, voice: 0 });
-    // Same tier, later registration: the patient registered meanwhile is called first.
-    expectStatus(await post(h, tokens.superadmin, "/queue/call", { patient_id: id }), 400, PRIORITY_REFUSAL);
-    expectStatus(await post(h, tokens.superadmin, "/queue/call", { patient_id: behind }), 200);
-    expectStatus(await post(h, tokens.admin1, "/queue/cancel", { patient_id: behind, reason: "x" }), 200);
-    expectStatus(await post(h, tokens.superadmin, "/queue/call", { patient_id: id }), 200);
+    expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: id, reason: "Returned" }), 409, /cancellation is permanent/i);
+    assert.deepEqual(await patient(db, id), cancelled);
+    assert.equal((await pointers(db))["Doctor 1"], null);
+    assert.deepEqual(effects(h, id), { sms: 0, awaiting: false, voice: 1 });
     await assertConsistent(db);
-    // Active visits are never re-queued.
-    expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: id }), 409, /being served/);
   });
 
   test("Requeue releases a legacy stale counter pointer together with the recovery (F5)", async () => {
-    const id = await staleCancelled(db);
+    const id = await staleCompleted(db);
     expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: id }), 200);
     assert.equal((await pointers(db))["Doctor 3"], null);
     assert.equal((await patient(db, id)).status, "waiting");
@@ -193,8 +177,9 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
 
     const requeues = await Promise.all([post(h, tokens.frontdesk, "/queue/requeue", { patient_id: id }),
       post(other, tokens.superadmin, "/queue/requeue", { patient_id: id })]);
-    assert.equal(requeues.filter((r) => r.status === 200).length, 1, JSON.stringify(requeues.map((r) => [r.status, r.body.message])));
-    assert.ok(requeues.some((r) => r.status === 409));
+    assert.deepEqual(requeues.map((r) => r.status), [409, 409]);
+    assert.ok(requeues.every((r) => /cancellation is permanent/i.test(r.body.message)));
+    assert.equal((await patient(db, id)).status, "cancelled");
     await assertConsistent(db);
   });
 
@@ -252,7 +237,7 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
     expectStatus(await post(h, tokens.admin1, "/queue/call", { patient_id: fp }), 400, /assigned to Doctor 3/);
     expectStatus(await post(h, tokens.admin1, "/queue/cancel", { patient_id: gp, reason: "own" }), 200);
     expectStatus(await post(h, tokens.admin2, "/queue/requeue", { patient_id: gp }), 403);
-    expectStatus(await post(h, tokens.admin1, "/queue/requeue", { patient_id: gp }), 200);
+    expectStatus(await post(h, tokens.admin1, "/queue/requeue", { patient_id: gp }), 409, /cancellation is permanent/i);
     assert.equal((await patient(db, fp)).status, "waiting");
     await assertConsistent(db);
   });
@@ -300,7 +285,7 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
         expectStatus(cancelResult, 409, STALE);
         assert.equal(row.status, "serving");
         assert.equal((await pointers(db))["Doctor 1"], id);
-        assert.deepEqual(effects(caller, id), { sms: 1, awaiting: true, voice: 0 });
+        assert.deepEqual(effects(caller, id), { sms: 1, awaiting: true, voice: 1 });
       } else {
         expectStatus(cancelResult, 200);
         expectStatus(callResult, 409, STALE);
@@ -312,25 +297,16 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
     });
   }
 
-  for (const order of ["repeat Cancel first", "Requeue first"]) {
-    test(`Simultaneous Cancel and Requeue of a cancelled visit with a stale pointer (${order})`, async () => {
+  for (const order of ["first request", "second request"]) {
+    test(`Simultaneous Requeue of an eligible legacy completion with a stale pointer (${order})`, async () => {
       const canceller = await f.backend(db);
       const requeuer = await f.backend(db);
-      const id = await staleCancelled(db);
-      const cancel = () => post(canceller, tokens.frontdesk, "/queue/cancel", { patient_id: id, reason: "Again" });
-      const requeue = () => post(requeuer, tokens.superadmin, "/queue/requeue", { patient_id: id });
-      const [cancelResult, requeueResult] = order === "repeat Cancel first"
-        ? await race(cancel, requeue)
-        : (await race(requeue, cancel)).reverse();
-      if (order === "repeat Cancel first") {
-        // The repeat releases the pointer without writing the visit; Requeue's snapshot still holds.
-        expectStatus(cancelResult, 200);
-        assert.equal(cancelResult.body.already_cancelled, true);
-        expectStatus(requeueResult, 200);
-      } else {
-        expectStatus(requeueResult, 200);
-        expectStatus(cancelResult, 409, STALE);
-      }
+      const id = await staleCompleted(db);
+      const requeueA = () => post(canceller, tokens.frontdesk, "/queue/requeue", { patient_id: id });
+      const requeueB = () => post(requeuer, tokens.superadmin, "/queue/requeue", { patient_id: id });
+      const results = order === "repeat Cancel first" ? await race(requeueA, requeueB) : await race(requeueB, requeueA);
+      assert.equal(results.filter((result) => result.status === 200).length, 1, JSON.stringify(results.map((result) => result.body?.message)));
+      assert.equal(results.filter((result) => result.status === 409).length, 1);
       assert.equal((await patient(db, id)).status, "waiting");
       assert.equal((await pointers(db))["Doctor 3"], null);
       await assertConsistent(db);
@@ -359,8 +335,7 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
 
   for (const order of ["Call first", "Requeue first"]) {
     test(`Requeue of a senior visit racing a Call of the regular head (${order}): priority decided under the lock`, async () => {
-      const seniorId = await called(h, db, tokens, { name: "Synthetic senior", flags: ["senior"] });
-      expectStatus(await post(h, tokens.admin1, "/queue/cancel", { patient_id: seniorId, reason: "Stepped out" }), 200);
+    const seniorId = await f.makeLegacyCompleted(db, { name: "Synthetic senior", ticket: "SEN-900", priority: 4, flags: ["senior"] });
       const regular = await register(h, db, tokens.frontdesk, { name: "Synthetic regular head" });
       const caller = await f.backend(db);
       const requeuer = await f.backend(db);
@@ -374,8 +349,10 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
         expectStatus(callResult, 200);
         assert.equal((await patient(db, regular)).status, "serving");
       } else {
-        // C1 re-ranks under its locks: the re-queued senior now outranks the regular patient.
+        // Requeue starts a new turn: Front Desk must reconfirm before the priority head can be called.
         expectStatus(callResult, 400, PRIORITY_REFUSAL);
+        expectStatus(await post(requeuer, tokens.frontdesk, "/queue/confirm", { patient_id: seniorId }), 200);
+        expectStatus(await post(caller, tokens.superadmin, "/queue/call", { patient_id: regular }), 400, PRIORITY_REFUSAL);
         assert.equal((await patient(db, regular)).status, "waiting");
         assert.deepEqual(effects(caller, regular), { sms: 0, awaiting: false, voice: 0 });
       }
@@ -387,7 +364,7 @@ describe("A. C1, F5 and W1 installed: real backend workflow", { skip: f.unavaila
   test("F5's counters-then-account lock order does not deadlock with W1 and a concurrent account update", async () => {
     // F5 locks counters, then (inside recover_patient_visit) the account FOR SHARE; W1 locks the
     // account FOR SHARE, then counters. A writer queued on the same account row must not close a cycle.
-    const stale = await staleCancelled(db);
+    const stale = await staleCompleted(db);
     const servingId = await called(h, db, tokens, { name: "Synthetic W1 subject" });
     const writer = await db.connect("c1f5w1-account-writer");
     const blocker = await f.holdCounters(db);
@@ -443,7 +420,7 @@ describe("B. none installed (a database that never had C1/F5/W1): fallbacks fail
     assert.ok(h.rpcs().includes("call_patient_visit"), "the backend tries C1 first");
     assert.equal(h.tableWrites("counters").length, 1, "then claims the counter itself");
     assert.equal((await pointers(db))["Doctor 1"], id);
-    assert.deepEqual(effects(h, id), { sms: 1, awaiting: true, voice: 0 });
+    assert.deepEqual(effects(h, id), { sms: 1, awaiting: true, voice: 1 });
     await assertConsistent(db);
   });
 
@@ -485,15 +462,14 @@ describe("B. none installed (a database that never had C1/F5/W1): fallbacks fail
 
   test("Requeue: falls back to recover_patient_visit, but refuses (503) a visit a counter still points at", async () => {
     const id = await called(h, db, tokens, { name: "Synthetic GP" });
-    // Without W1 a serving visit cannot be cancelled; use a waiting one.
+    // Without W1 a serving visit cannot be cancelled; use an eligible legacy completion instead.
     expectStatus(await post(h, tokens.admin1, "/queue/cancel", { patient_id: id, reason: "x" }), 503, CANCEL_MIGRATION_REQUIRED);
-    const waiting = await register(h, db, tokens.frontdesk, { name: "Synthetic OB", service: "prenatal" });
-    expectStatus(await post(h, tokens.frontdesk, "/queue/cancel", { patient_id: waiting, reason: "x" }), 200);
+    const waiting = await f.makeLegacyCompleted(db, { name: "Synthetic legacy completion", ticket: "LEG-901" });
     h.log.length = 0;
     expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: waiting }), 200);
     assert.deepEqual(h.rpcs(), ["validate_staff_auth_session", "requeue_patient_visit", "recover_patient_visit"]);
 
-    const stale = await staleCancelled(db);
+    const stale = await staleCompleted(db);
     const before = await f.snapshot(db);
     expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: stale }), 503, /counter still points at this visit/);
     assert.deepEqual(await f.snapshot(db), before, "the counter pointer is kept, not corrupted");
@@ -524,7 +500,7 @@ describe("C. partial states during installation", { skip: f.unavailable }, () =>
     expectStatus(await post(h, tokens.superadmin, "/queue/call", { patient_id: id }), 200);
     assert.deepEqual(h.tableWrites("counters"), []);
     expectStatus(await post(h, tokens.frontdesk, "/queue/cancel", { patient_id: id, reason: "x" }), 503, CANCEL_MIGRATION_REQUIRED);
-    const stale = await staleCancelled(db);
+    const stale = await staleCompleted(db);
     expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: stale }), 503, /counter still points/);
   });
 
@@ -532,9 +508,10 @@ describe("C. partial states during installation", { skip: f.unavailable }, () =>
     const db = await f.createDatabase("c1f5w1_c1f5", [C1.migration, F5.migration]);
     const h = await f.backend(db);
     const tokens = await f.signInAll(h);
-    const stale = await staleCancelled(db);
+    const stale = await staleCompleted(db);
     expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: stale }), 200);
     assert.equal((await pointers(db))["Doctor 3"], null);
+    await f.resetQueue(db);
     const id = await called(h, db, tokens, { name: "Synthetic GP" });
     expectStatus(await post(h, tokens.frontdesk, "/queue/cancel", { patient_id: id, reason: "x" }), 503, CANCEL_MIGRATION_REQUIRED);
     await assertConsistent(db);

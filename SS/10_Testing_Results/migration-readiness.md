@@ -1,5 +1,9 @@
 # Latest isolated rehearsal — 3 December 2026 (Asia/Manila)
 
+## Targeted production inspection attempt — 3 December 2026
+
+The user identified the intended project; its reference matches the project URL in local backend configuration. Read-only PostgREST OpenAPI and zero-row checks returned HTTP 200 for `users`, `patients`, `patient_records`, and `staff_auth_sessions`; HTTP 404 for `account_cancellation_requests`, `staff_password_reset_audit`, and the checked ER1 challenge, grant, outbox, and audit tables. The exposed `users` columns are `id_num`, `password`, `role`, `doctor_name`, `auth_revision`, and `display_name`; required AR1/PM1/ER1 fields are absent. Queue/session RPCs are exposed, but password-management and recovery RPCs are not listed. No patient/staff rows were selected. REST does not expose the migration ledger or full PostgreSQL catalog, so migration history and exact SQL signatures/grants remain unknown. Vercel and Supabase provider access are not connected to this session; backup availability and restoration evidence remain unchecked. **Production migration readiness remains unproven; AR1, PM1, and ER1 were not run.** The documented PGlite rehearsal remains isolated rehearsal evidence only. Local recovery is disabled and the mailer URL is loopback; no SMTP delivery occurred.
+
 
 ## Git and deployment update - 3 December 2026
 

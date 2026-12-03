@@ -17,6 +17,8 @@ const frontendDir = path.resolve(__dirname, "../../frontend");
 const PRIORITY_REFUSAL = /according to queue priority/;
 
 let tableCode;
+let queueViewCode;
+let servicesCode;
 let unavailable = f.unavailable;
 if (!unavailable && !fs.existsSync(path.join(frontendDir, "node_modules/next/dist/build/swc"))) {
   unavailable = "frontend dependencies are not installed (needed to render PatientQueueTable)";
@@ -33,6 +35,14 @@ before(async () => {
     jsc: { parser: { syntax: "ecmascript", jsx: true }, transform: { react: { runtime: "automatic" } } },
     module: { type: "commonjs" }
   })).code;
+  queueViewCode = (await swc.transform(fs.readFileSync(path.join(frontendDir, "lib/queueView.js"), "utf8"), {
+    filename: path.join(frontendDir, "lib/queueView.js"),
+    jsc: { parser: { syntax: "ecmascript", jsx: false } }, module: { type: "commonjs" }
+  })).code;
+  servicesCode = (await swc.transform(fs.readFileSync(path.join(frontendDir, "lib/services.js"), "utf8"), {
+    filename: path.join(frontendDir, "lib/services.js"),
+    jsc: { parser: { syntax: "ecmascript", jsx: false } }, module: { type: "commonjs" }
+  })).code;
 });
 after(async () => { if (!unavailable) await f.stopCluster(); });
 
@@ -43,6 +53,13 @@ function renderTable(overview) {
   let cursor = 0;
   const jsx = (type, props) => ({ type, props: props || {} });
   const module = { exports: {} };
+  const loadCompiled = (code, filename) => {
+    const compiled = { exports: {} };
+    vm.runInNewContext(code, { module: compiled, exports: compiled.exports, Set, Map, Date, Intl, Number, String, Math });
+    return compiled.exports;
+  };
+  const queueView = loadCompiled(queueViewCode, "queueView.js");
+  const services = loadCompiled(servicesCode, "services.js");
   const react = {
     useMemo: (callback) => callback(),
     useState(initial) {
@@ -61,7 +78,11 @@ function renderTable(overview) {
     require(name) {
       if (name === "react") return react;
       if (name === "react/jsx-runtime") return { jsx, jsxs: jsx, Fragment: "fragment" };
+      if (name === "./QueuePriorityBadge") return { default: ({ row }) => jsx("span", { children: `SCORE · ${row.priority_score}` }) };
+      if (name === "./QueuePagination") return { default: () => null };
       if (name === "../lib/api") return { request: async () => { throw new Error("read-only render"); } };
+      if (name === "../lib/services") return services;
+      if (name === "../lib/queueView") return queueView;
       throw new Error(`Unexpected dependency: ${name}`);
     }
   });
@@ -108,12 +129,12 @@ describe("E2E-1 Test B: WPS priority selection (Regular registered first, Senior
 
   test("Regular then Senior: Senior heads Doctor 1, C1 refuses the Regular, both complete in WPS order", async () => {
     // 1-2. Frontdesk registration exactly as the form sends it (the form ticks Senior from the birthdate).
-    const regularResponse = await h.request("POST", "/queue/website", { body: {
+    const regularResponse = await h.request("POST", "/queue/website", { token: tokens.frontdesk, body: {
       fullName: "E2E1B Regular Test", serviceType: "consultation", birthdate: "1995-06-20", sex: "Female",
       residency: "E2E1 Synthetic Address, Calamba, Cabadbaran City, Agusan del Norte", vulnerabilityFlags: [] } });
     expectStatus(regularResponse, 200);
     await new Promise((resolve) => setTimeout(resolve, 15)); // strictly later registration
-    const seniorResponse = await h.request("POST", "/queue/website", { body: {
+    const seniorResponse = await h.request("POST", "/queue/website", { token: tokens.frontdesk, body: {
       fullName: "E2E1B Senior Test", serviceType: "consultation", birthdate: "1955-03-10", sex: "Male",
       residency: "E2E1 Synthetic Address, Calamba, Cabadbaran City, Agusan del Norte", vulnerabilityFlags: ["senior"] } });
     expectStatus(seniorResponse, 200);
@@ -134,13 +155,17 @@ describe("E2E-1 Test B: WPS priority selection (Regular registered first, Senior
     assert.equal(s0.status, "waiting");
 
     // 3-4. Backend overview and the Frontdesk table agree: Senior is Doctor 1's head.
-    const overview = await h.request("GET", "/queue", { token: tokens.frontdesk });
+    let overview = await h.request("GET", "/queue", { token: tokens.frontdesk });
     expectStatus(overview, 200);
-    const rows = renderTable(overview.body);
+    let rows = renderTable(overview.body);
+    const pendingSeniorRow = rows.find((row) => row.text.includes(s0.queue_number));
+    assert.ok(!pendingSeniorRow.buttons.includes("Call Now"), "unconfirmed visits cannot be called from the table");
+    expectStatus(await post(h, tokens.frontdesk, "/queue/confirm", { patient_id: senior }), 200);
+    overview = await h.request("GET", "/queue", { token: tokens.frontdesk });
+    rows = renderTable(overview.body);
     const seniorRow = rows.find((row) => row.text.includes(s0.queue_number));
     const regularRow = rows.find((row) => row.text.includes(r0.queue_number));
-    assert.ok(seniorRow.buttons.includes("Call Now"), "Call Now is offered on the Senior row");
-    assert.ok(!regularRow.buttons.includes("Call Now"), "the Regular row waits for its turn");
+    assert.match(seniorRow.text, /Confirmed/);
     assert.match(regularRow.text, /Waiting for turn/);
     assert.ok(rows.indexOf(seniorRow) < rows.indexOf(regularRow), "Senior listed above Regular");
     evidence.frontendTable = rows.map((row) => ({ text: row.text.replace(/\s+/g, " ").slice(0, 120), buttons: row.buttons }));
@@ -189,8 +214,9 @@ describe("E2E-1 Test B: WPS priority selection (Regular registered first, Senior
     await record("senior-completed", ids);
 
     // The Regular is now the head in both views and is resolved through the same workflow.
+    expectStatus(await post(h, tokens.frontdesk, "/queue/confirm", { patient_id: regular }), 200);
     const after = renderTable((await h.request("GET", "/queue", { token: tokens.frontdesk })).body);
-    assert.ok(after.find((row) => row.text.includes(r0.queue_number)).buttons.includes("Call Now"));
+    assert.match(after.find((row) => row.text.includes(r0.queue_number)).text, /Confirmed/);
     expectStatus(await post(h, tokens.superadmin, "/queue/call", { patient_id: regular }), 200);
     expectStatus(await post(h, tokens.admin1, "/queue/accept", { patient_id: regular }), 200);
     expectStatus(await post(h, tokens.admin1, "/queue/start", { patient_id: regular }), 200);

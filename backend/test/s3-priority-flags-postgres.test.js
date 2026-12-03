@@ -1,6 +1,6 @@
 // S3: Weighted-Priority input integrity at registration, through the REAL backend on disposable
 // PostgreSQL 17 (helpers/c1f5w1Fixture.js). /queue/website is public (the registration page
-// also serves patients without a staff login), so the priority score must not be inflatable
+// is protected by Front Desk authentication), so the priority score must not be inflatable
 // by repeating or inventing flags, and Senior Citizen follows the birthdate (FRS-01: 60 or older
 // on the Manila business date), as the registration form already computes it.
 const assert = require("node:assert/strict");
@@ -27,7 +27,7 @@ describe("S3: registration priority flags", { skip: f.unavailable }, () => {
     tokens = await f.signInAll(h);
   });
 
-  const register = (body, { route = "/queue/website", token } = {}) => h.request("POST", route, { token, body: {
+  const register = (body, { route = "/queue/website", token = tokens.frontdesk } = {}) => h.request("POST", route, { token, body: {
     fullName: "Synthetic S3", serviceType: "consultation", service_type: "consultation",
     residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", ...body } });
   const stored = async (response) => (await f.one(db, "SELECT row_to_json(p) AS value FROM public.patients p WHERE queue_number = $1",

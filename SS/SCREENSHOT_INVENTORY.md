@@ -1,5 +1,9 @@
 # Follow-on screenshot status — 3 December 2026 (Asia/Manila)
 
+## Additional verification attempt — 3 December 2026
+
+No new screenshots were captured. The supplied hosted URL returned HTTP 200 but redirected to Vercel Login/SSO, and the local browser automation host was unavailable. Existing priority before/fixed images remain the only current captures; responsive priority, password management, staff reset, forced change, recovery/received OTP, populated analytics, and populated Unserved evidence remain outstanding. The controlled inbox address was supplied, but no message was sent or received.
+
 
 ## Git and capture status - 3 December 2026
 

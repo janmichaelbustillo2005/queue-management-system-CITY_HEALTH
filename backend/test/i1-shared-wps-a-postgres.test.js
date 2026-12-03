@@ -87,8 +87,8 @@ describe("Shared WPS-A through the real backend", { skip: f.unavailable }, () =>
 
   // A synthetic waiting visit registered `ageMs` ago.
   const insert = async (base, ageMs, service = "consultation", counterId = null) => Number(await one(db, `INSERT INTO public.patients
-      (id_num, queue_number, service_type, status, created_at, priority_score, counter_id)
-      VALUES ('Synthetic I1', $1, $2, 'waiting', $3, $4, $5) RETURNING id AS value`,
+      (id_num, queue_number, service_type, status, created_at, priority_score, counter_id, confirmed_at, confirmed_by)
+      VALUES ('Synthetic I1', $1, $2, 'waiting', $3, $4, $5, clock_timestamp(), 'frontdesk') RETURNING id AS value`,
     [`I1-${++serial}`, service, new Date(Date.now() - ageMs).toISOString(), base, counterId]));
   // Whether D1-A itself would call `id` for `doctor` at `rankedAt` (rolled back either way).
   const dbAccepts = async (id, doctor, rankedAt) => {
@@ -232,7 +232,7 @@ describe("Shared WPS-A through the real backend", { skip: f.unavailable }, () =>
     await assertConsistent(db);
   });
 
-  test("Cancel while the other doctors serve, then concurrent Cancel/Requeue requests, keep every counter correct", async () => {
+  test("Cancel while other doctors serve; concurrent repeat Cancel/Requeue preserves permanent history", async () => {
     const ids = [await insert(3, 20 * MIN), await insert(2, 15 * MIN, "prenatal"), await insert(1, 5 * MIN, "family_planning")];
     const extra = await insert(1, 0, "checkup");
     for (const [i, doctor] of DOCTORS.entries()) expectStatus(await call(h, tokens.superadmin, ids[i], doctor), 200);
@@ -248,24 +248,19 @@ describe("Shared WPS-A through the real backend", { skip: f.unavailable }, () =>
       post(backends[0], tokens.frontdesk, "/queue/cancel", { patient_id: ids[1], reason: "I1 duplicate" }),
       post(backends[1], tokens.frontdesk, "/queue/requeue", { patient_id: ids[1] })
     ]);
-    assert.ok([cancel.status, requeue.status].includes(200), `${cancel.body.message} / ${requeue.body.message}`);
-    // Two Requeues of the same visit at the same time recover it at most once.
-    const [r1, r2] = await Promise.all([
-      post(backends[0], tokens.frontdesk, "/queue/requeue", { patient_id: ids[1] }),
-      post(backends[1], tokens.frontdesk, "/queue/requeue", { patient_id: ids[1] })
-    ]);
-    assert.ok([r1, r2].filter((r) => r.status === 200).length <= 1);
+    assert.equal(cancel.status, 200, cancel.body?.message);
+    assert.equal(cancel.body.already_cancelled, true);
+    expectStatus(requeue, 409, /cancellation is permanent/i);
     const row = await patient(db, ids[1]);
-    assert.ok(["waiting", "cancelled"].includes(row.status));
-    if (row.status === "waiting") assert.deepEqual([row.counter_id, row.called_at], [null, null]);
+    assert.equal(row.status, "cancelled");
     assert.deepEqual(await pointers(db), { "Doctor 1": ids[0], "Doctor 2": null, "Doctor 3": ids[2] });
     assert.equal(Number(await one(db, "SELECT count(*) AS value FROM public.patients")), 4, "no visit lost or duplicated");
-    // Doctor 2 takes the shared head next (the requeued visit competes again from the back of its tier).
+    // Doctor 2 takes the next live visit; the cancelled visit remains in history and out of the queue.
     const head = h.queue.getSharedQueueHead(
       (await db.observer.query("SELECT * FROM public.patients WHERE status = 'waiting'")).rows
         .map((r) => ({ ...r, id: Number(r.id), created_at: r.created_at.toISOString() })), "Doctor 2", Date.now());
     expectStatus(await call(h, tokens.superadmin, head.id, "Doctor 2"), 200);
-    assert.ok([ids[1], extra].includes(head.id));
+    assert.equal(head.id, extra);
     await assertConsistent(db);
   });
 

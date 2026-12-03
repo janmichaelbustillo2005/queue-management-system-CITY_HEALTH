@@ -9,10 +9,8 @@ const f = require("./helpers/c1f5w1Fixture");
 
 const RR1 = "20261109-rr1-round-robin-dispatch.sql";
 // FC1 is installed after RR1 (the backend refuses every Call without it). These races are about
-// assignment and ticket numbers, so visits are confirmed on arrival (as in the PGlite suite).
+// assignment and ticket numbers; FC1 confirmation is only run in scenarios that make a Call.
 const FC1 = "20261111-fc1-front-desk-confirmation.sql";
-const CONFIRMED_ON_ARRIVAL = `ALTER TABLE public.patients ALTER COLUMN confirmed_at SET DEFAULT clock_timestamp(),
-  ALTER COLUMN confirmed_by SET DEFAULT 'frontdesk';`;
 const DOCTORS = ["Doctor 1", "Doctor 2", "Doctor 3"];
 const ACCOUNT = { "Doctor 1": "admin1", "Doctor 2": "admin2", "Doctor 3": "admin3" };
 
@@ -24,8 +22,7 @@ describe("RR1 round-robin dispatch on real PostgreSQL 17 (independent connection
 
   before(async () => {
     await f.startCluster();
-    db = await f.createDatabase("rr1", [f.C1.migration, f.F5.migration, f.W1.migration, RR1, FC1]);
-    await db.setup.query(CONFIRMED_ON_ARRIVAL);
+    db = await f.createDatabase("rr1", [f.C1.migration, f.F5.migration, f.W1.migration, RR1, FC1], { confirmOnArrival: false });
   });
   after(async () => { await f.stopCluster(); });
 
@@ -51,6 +48,7 @@ describe("RR1 round-robin dispatch on real PostgreSQL 17 (independent connection
   const goStale = (doctor) => db.observer.query(`UPDATE public.staff_auth_sessions SET last_seen_at = clock_timestamp() - interval '90 seconds'
     WHERE user_id_num = $1`, [ACCOUNT[doctor]]);
   const dispatch = (harness = h) => harness.queue.runRoundRobinDispatch();
+  const confirm = (id) => f.post(h, tokens.frontdesk, "/queue/confirm", { patient_id: id });
   const history = async (reason) => (await db.observer.query(`SELECT patient_id, previous_doctor, new_doctor, reason FROM public.patient_assignment_history
     WHERE $1::text IS NULL OR reason = $1 ORDER BY id`, [reason ?? null])).rows;
   async function holdRotation() {
@@ -137,6 +135,7 @@ describe("RR1 round-robin dispatch on real PostgreSQL 17 (independent connection
     await signOut("Doctor 2"); await signOut("Doctor 3");
     await dispatch();
     assert.equal(await doctorOf(p1), "Doctor 1");
+    assert.equal((await confirm(p1)).status, 200);
     const counters = await f.holdCounters(db);
     const racing = [f.post(h, tokens.admin1, "/queue/call", { patient_id: p1 }), dispatch(other)];
     await f.waitForLockWaiters(db, 2);
@@ -166,6 +165,7 @@ describe("RR1 round-robin dispatch on real PostgreSQL 17 (independent connection
     const p1 = await visit("R4-1");
     await signOut("Doctor 2"); await signOut("Doctor 3");
     await dispatch();
+    assert.equal((await confirm(p1)).status, 200);
     const revision = (await f.patient(db, p1)).visit_state_revision;
     const callAs = async (doctor, account) => {
       const client = await db.connect(`rr1-call-${account}`);
@@ -197,6 +197,7 @@ describe("RR1 round-robin dispatch on real PostgreSQL 17 (independent connection
     const p1 = await visit("R5-1");
     await signOut("Doctor 2"); await signOut("Doctor 3");
     await dispatch();
+    assert.equal((await confirm(p1)).status, 200);
     assert.equal((await f.post(h, tokens.admin1, "/queue/call", { patient_id: p1 })).status, 200);
     await goStale("Doctor 1");
     tokens.admin2 = (await h.login("admin2", "synthetic-admin2-password")).token;
@@ -261,6 +262,7 @@ describe("RR1 round-robin dispatch on real PostgreSQL 17 (independent connection
     const pending = await visit("R8-P", { minutesAgo: 8 });
     await signOut("Doctor 2"); await signOut("Doctor 3");
     await dispatch();
+    assert.equal((await confirm(serving)).status, 200);
     assert.equal((await f.post(h, tokens.admin1, "/queue/call", { patient_id: serving })).status, 200);
     await signOut("Doctor 1");
     await db.observer.query("UPDATE public.staff_auth_sessions SET revoked_at = NULL WHERE user_id_num = 'admin2'");
@@ -310,7 +312,7 @@ describe("RR1 round-robin dispatch on real PostgreSQL 17 (independent connection
       const serviceType = services[i % services.length];
       const name = `R11-${i}`;
       if (i % 3 === 0) return f.post(harness, tokens.frontdesk, "/queue", { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: name, service_type: serviceType });
-      if (i % 3 === 1) return harness.request("POST", "/queue/website", { body: { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: name, serviceType } });
+      if (i % 3 === 1) return harness.request("POST", "/queue/website", { token: tokens.frontdesk, body: { residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", fullName: name, serviceType } });
       return f.post(harness, tokens.frontdesk, "/patient-records/visits", {
         firstName: name, lastName: "Concurrent", sex: "Female", birthdate: "1990-01-01", residency: "Purok 1, Poblacion 1, Cabadbaran City, Agusan del Norte", serviceType });
     });
@@ -375,6 +377,8 @@ describe("RR1 round-robin dispatch on real PostgreSQL 17 (independent connection
             return f.post(other, token, "/queue/complete", { patient_id: Number(serving) });
           })()));
         } else if (own) {
+          const confirmation = await confirm(Number(own));
+          if (confirmation.status !== 200) { errors.push(confirmation.body?.message); continue; }
           work.push(note(f.post(round % 2 ? h : other, token, "/queue/call", { patient_id: Number(own) })));
         }
       }

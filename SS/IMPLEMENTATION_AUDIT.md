@@ -1,5 +1,13 @@
 # Follow-on status update — 3 December 2026 (Asia/Manila)
 
+## Additional verification attempt — 3 December 2026
+
+The user confirmed the target Supabase project and supplied the Vercel frontend URL and a controlled OTP inbox. The local `backend/.env` URL matches that project. A read-only PostgREST/OpenAPI inspection and zero-row table checks exposed `users`, `patients`, `patient_records`, and `staff_auth_sessions`. `users` exposes only `id_num`, `password`, `role`, `doctor_name`, `auth_revision`, and `display_name`; the AR1 archive and PM1 password-change/email fields are absent. `account_cancellation_requests`, `staff_password_reset_audit`, and all checked ER1 recovery tables are absent from the exposed API. The API exposes queue/session RPCs but no PM1 password-reset or ER1 recovery RPCs. No patient/staff rows were read, and no write was made. The SQL migration ledger and full PostgreSQL catalog are not exposed through REST. A read-only GET to the supplied frontend URL returned HTTP 200 but redirected to Vercel Login/SSO; the application and deployed revision were not accessible. Vercel CLI/project metadata and provider connection are unavailable locally; environment variable names/values and current hosted backend behavior remain unverified.
+
+The prior approved test environment was PostgreSQL 17.11 with host networking, but Docker Desktop's Windows service is now stopped and inaccessible to this shell, and port 55432 has no listener. A post-fixture-change PostgreSQL full run did not produce a summary: focused suites passed 40/40 plus RR1 15/15, while D1/I1 had two remaining randomized-ranking failures, R1 had a reset-cancellation failure, and the full runner stalled after an OC1 lock-wait timeout. No complete 28-scenario result can be claimed. Ten local PostgreSQL test files are currently modified and uncommitted; application source and production configuration were not changed.
+
+Prior complete non-PostgreSQL results remain the recorded baseline: backend PGlite run 1,176 passed / 0 failed with 28 real-PostgreSQL cases skipped, frontend 600/600, and production build passed. These were not rerun after the current uncommitted test-fixture edits. No fresh screenshots, production backup/restore rehearsal, production migrations, account password changes, OTP message, or hosted functional tests were completed. Recovery remains disabled in local backend config, with the mailer configured at loopback. The working tree therefore remains dirty; no commit, push, or deploy was performed.
+
 
 ## Git and deployment update - 3 December 2026
 

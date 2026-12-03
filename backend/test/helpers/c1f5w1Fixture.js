@@ -27,7 +27,11 @@ if (!TARGET || !process.env.PHASE25_PG_MODULE) {
 }
 
 const read = (name) => fs.readFileSync(path.join(__dirname, "..", "..", "scripts", name), "utf8");
-const BASELINE = [...INSTALLED_MIGRATIONS, "20261023-phase-b2-records.sql"];
+// The current backend fails queue transitions closed until Front Desk Confirmation is installed.
+// Keep every disposable database aligned with the schema that backend behavior expects.
+const FC1 = "20261111-fc1-front-desk-confirmation.sql";
+const OC1 = "20261113-oc1-one-confirmation-per-doctor.sql";
+const BASELINE = [...INSTALLED_MIGRATIONS, "20261023-phase-b2-records.sql", FC1, OC1];
 const CALL = "public.call_patient_visit(bigint,text,text,uuid,timestamptz,timestamptz)";
 const REQUEUE = "public.requeue_patient_visit(bigint,text,text,uuid,text,timestamptz,timestamptz,timestamptz,timestamptz,text,text)";
 const CANCEL = "public.cancel_patient_visit(bigint,uuid,text,text,text,uuid,text,text,text)";
@@ -43,6 +47,14 @@ const W1 = { name: "W1", preflight: "20261025-w1-preflight.sql", migration: "202
   functions: { [CANCEL]: true, [HELPER]: false } };
 const SEQUENCE = [C1, F5, W1];
 const CANCEL_MIGRATION_REQUIRED = /needs the W1 database migration/;
+
+async function makeLegacyCompleted(db, { name = "Synthetic legacy completion", ticket = "LEG-900", doctor = null,
+  priority = 1, flags = [] } = {}) {
+  return Number(await one(db, `INSERT INTO public.patients (id_num, queue_number, service_type, status, counter_id,
+      called_at, completed_at, reason, priority_score, vulnerability_flags)
+    VALUES ($1, $2, 'consultation', 'completed', $3, now() - interval '9 minutes', now() - interval '8 minutes',
+      'Legacy completion', $4, $5::jsonb) RETURNING id AS value`, [name, ticket, doctor, priority, JSON.stringify(flags)]));
+}
 
 // Synthetic accounts. Not the demonstration credentials; they exist only in the disposable database.
 const ACCOUNTS = {
@@ -99,7 +111,7 @@ async function stopCluster() {
 }
 
 // A fresh database in the development project's reported state plus `migrations`.
-async function createDatabase(prefix, migrations = []) {
+async function createDatabase(prefix, migrations = [], { confirmOnArrival = true } = {}) {
   const name = `${prefix}_${Date.now()}_${randomBytes(3).toString("hex")}`;
   await admin.query(`CREATE DATABASE ${name} OWNER postgres TEMPLATE template0`);
   const url = new URL(TARGET); url.pathname = `/${name}`;
@@ -120,6 +132,9 @@ async function createDatabase(prefix, migrations = []) {
   for (const script of BASELINE) await setup.query(read(script));
   await setup.query(seedSql);
   for (const script of migrations) await setup.query(read(script));
+  // Legacy queue suites can model on-arrival confirmation; FC1/OC1 tests can leave visits pending.
+  if (confirmOnArrival) await setup.query(`ALTER TABLE public.patients ALTER COLUMN confirmed_at SET DEFAULT clock_timestamp(),
+    ALTER COLUMN confirmed_by SET DEFAULT 'frontdesk'`);
   const observer = await connect(`${prefix}-observer`);
   // The backend's connection: PostgREST runs requests as service_role in UTC.
   const pool = new pg.Pool({ connectionString: url.toString(), max: 16, application_name: `${prefix}-backend` });
@@ -242,7 +257,8 @@ async function signInAll(h) {
 const post = (h, token, route, body) => h.request("POST", route, { token, body });
 
 async function register(h, db, token, { name, service = "consultation", flags = [], mobile = null }) {
-  const response = await post(h, token, "/queue", { fullName: name, service_type: service, mobile_number: mobile, vulnerabilityFlags: flags });
+  const response = await post(h, token, "/queue", { fullName: name, service_type: service, mobile_number: mobile,
+    residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte", vulnerabilityFlags: flags });
   assert.equal(response.status, 200, response.body?.message);
   return Number(await one(db, "SELECT id AS value FROM public.patients WHERE queue_number = $1", [response.body.queue_number]));
 }
@@ -258,7 +274,7 @@ const effects = (h, id) => ({
 });
 
 module.exports = {
-  unavailable, startCluster, stopCluster, SEQUENCE, C1, F5, W1, CALL, REQUEUE, CANCEL, HELPER, CANCEL_MIGRATION_REQUIRED, ACCOUNTS, read,
+  unavailable, startCluster, stopCluster, SEQUENCE, C1, F5, W1, CALL, REQUEUE, CANCEL, HELPER, CANCEL_MIGRATION_REQUIRED, ACCOUNTS, read, makeLegacyCompleted,
   createDatabase, scriptResults, runChecks, installStep, functionPrivileges, installed, violations, assertConsistent,
   one, patient, pointers, snapshot, resetQueue, holdCounters, waitForLockWaiters, backend, signInAll, post, register,
   expectStatus, effects

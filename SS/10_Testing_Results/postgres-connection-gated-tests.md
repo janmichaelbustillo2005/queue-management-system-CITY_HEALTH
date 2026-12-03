@@ -2,6 +2,10 @@
 
 These 28 scenarios were emitted as explicit TAP `# SKIP` rows because `PHASE25_PG_URL` and `PHASE25_PG_MODULE` were not configured. They require a disposable PostgreSQL instance with independent connections; PGlite cannot certify their lock/concurrency behavior. The reported PGlite backend summary (1,176 passed, 0 failed) excludes these nested cases. Do not count them as passed.
 
+## Follow-up attempt — 3 December 2026
+
+An isolated PostgreSQL 17.11 instance had previously been verified on loopback. After fixture updates, targeted selections passed (40/40 workflow cases and 15/15 RR1); D1/I1 had two randomized-ranking failures, and R1 had a cancellation-confirmation failure. The full run stalled after OC1 timed out waiting on a lock; it was terminated without an overall TAP summary. At the later environment check, Docker Desktop's service was stopped, its named pipe was inaccessible, and port 55432 had no listener. Therefore this inventory remains incomplete. Do not mark the 28 scenarios as passed from the focused subset.
+
 | Test | Source |
 |---|---|
 | Accept then Start when the backend clock differs from the database clock | `backend/test/accept-clock-skew-postgres.test.js` |

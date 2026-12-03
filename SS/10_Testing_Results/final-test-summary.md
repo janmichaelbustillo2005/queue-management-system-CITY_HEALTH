@@ -1,5 +1,9 @@
 # Follow-on verification — 3 December 2026 (Asia/Manila)
 
+## Additional PostgreSQL verification attempt — 3 December 2026
+
+The recorded complete baseline remains backend PGlite **1,176 passed / 0 failed** with 28 PostgreSQL-only cases skipped, frontend **600/600 passed**, and production build passed. The baseline predates current uncommitted test-fixture changes. A focused run after those changes passed **40/40** selected workflow tests and **15/15** RR1 tests. D1/I1 focused tests had **21 passed / 2 failed**; R1 retained a cancellation-confirmation failure. The subsequent full PostgreSQL 17 runner stalled after an OC1 lock-wait timeout and was stopped without a TAP summary. Treat the 28 PostgreSQL scenarios as incomplete; do not count targeted passes as completion of the inventory. Docker Desktop's service is currently stopped, the shell cannot open it, and 127.0.0.1:55432 has no listener. Ten test files remain modified and uncommitted. No current full-suite total is available.
+
 
 ## Git and deployment update - 3 December 2026
 

@@ -19,7 +19,7 @@ describe("R1: Reset Queues never clears a later valid call's counter", { skip: f
   before(async () => { db = await f.createDatabase("r1_reset_queues", [C1.migration, F5.migration, W1.migration]); });
   beforeEach(() => f.resetQueue(db));
 
-  test("Requeue + Call of an archived visit, committed while Reset is still running, keeps its counter", async () => {
+  test("a new valid Call while Reset runs keeps its counter and the cancelled history stays permanent", async () => {
     const plain = await f.backend(db);
     const tokens = await f.signInAll(plain);
     const x = await register(plain, db, tokens.frontdesk, { name: "Synthetic R1 serving" });
@@ -27,23 +27,29 @@ describe("R1: Reset Queues never clears a later valid call's counter", { skip: f
     const y = await register(plain, db, tokens.frontdesk, { name: "Synthetic R1 waiting", service: "prenatal" });
 
     let interleaved = false;
+    let z = null;
     const other = await f.backend(db);
     const resetting = await f.backend(db, {
       pause: async () => {
         if (interleaved || (await patient(db, x)).status !== "cancelled") return;
         interleaved = true;
-        // Another Frontdesk tab, between Reset's steps: Requeue and Call the archived visit.
-        expectStatus(await post(other, tokens.frontdesk, "/queue/requeue", { patient_id: x }), 200);
-        expectStatus(await post(other, tokens.superadmin, "/queue/call", { patient_id: x }), 200);
+        // Another Frontdesk tab registers and calls a new visit after Reset archived its initial batch.
+        const added = await post(other, tokens.frontdesk, "/queue", { fullName: "Synthetic R1 concurrent arrival",
+          service_type: "consultation", residency: "Purok 1, Brgy. Poblacion 1, Cabadbaran City, Agusan del Norte" });
+        expectStatus(added, 200);
+        z = Number(await one(db, "SELECT id AS value FROM public.patients WHERE queue_number = $1", [added.body.queue_number]));
+        expectStatus(await post(other, tokens.frontdesk, "/queue/confirm", { patient_id: z }), 200);
+        expectStatus(await post(other, tokens.superadmin, "/queue/call", { patient_id: z }), 200);
       }
     });
     expectStatus(await post(resetting, tokens.superadmin, "/queue/clear", {}), 200);
-    assert.ok(interleaved, "the Requeue + Call ran inside the Reset");
+    assert.ok(interleaved, "the new registration and Call ran inside the Reset");
 
-    const row = await patient(db, x);
+    const row = await patient(db, z);
+    assert.equal((await patient(db, x)).status, "cancelled");
     assert.equal(row.status, "serving");
     assert.equal(row.counter_id, "Doctor 1");
-    assert.equal((await pointers(db))["Doctor 1"], x, "the new call keeps its doctor counter");
+    assert.equal((await pointers(db))["Doctor 1"], z, "the new call keeps its doctor counter");
     assert.equal((await patient(db, y)).status, "cancelled");
     await assertConsistent(db);
   });

@@ -39,15 +39,19 @@ describe("Accept then Start when the backend clock differs from the database clo
     });
   }
 
-  test("backend clock 30 s behind: an acceptance from an earlier call cycle cannot start the next call", async () => {
+  test("backend clock 30 s behind: re-queueing an eligible legacy completion does not reuse prior acceptance", async () => {
     const h = await f.backend(db, { clockOffsetMs: -30000 });
     const tokens = await f.signInAll(h);
     const id = await register(h, db, tokens.frontdesk, { name: "Synthetic recycled" });
     expectStatus(await post(h, tokens.superadmin, "/queue/call", { patient_id: id }), 200);
     expectStatus(await post(h, tokens.admin1, "/queue/accept", { patient_id: id }), 200);
-    // Cancel (W1), Requeue (F5) and Call again (C1): a new call cycle.
-    expectStatus(await post(h, tokens.frontdesk, "/queue/cancel", { patient_id: id, reason: "Synthetic" }), 200);
+    // Model a historical completed visit without a recorded consultation start. Cancellation is
+    // permanent; only this legacy completion state is eligible for F5 Requeue.
+    await db.observer.query("UPDATE public.counters SET current_patient_id = NULL WHERE current_patient_id = $1", [id]);
+    await db.observer.query(`UPDATE public.patients SET status = 'completed', completed_at = clock_timestamp(), counter_id = NULL,
+      consultation_started_at = NULL WHERE id = $1`, [id]);
     expectStatus(await post(h, tokens.frontdesk, "/queue/requeue", { patient_id: id }), 200);
+    expectStatus(await post(h, tokens.frontdesk, "/queue/confirm", { patient_id: id }), 200);
     expectStatus(await post(h, tokens.superadmin, "/queue/call", { patient_id: id }), 200);
     const start = await post(h, tokens.admin1, "/queue/start", { patient_id: id });
     assert.equal(start.status, 400);

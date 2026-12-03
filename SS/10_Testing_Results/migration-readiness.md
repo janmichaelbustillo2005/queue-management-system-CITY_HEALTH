@@ -1,5 +1,10 @@
 # Latest isolated rehearsal — 3 December 2026 (Asia/Manila)
 
+
+## Git and deployment update - 3 December 2026
+
+The approved follow-on implementation/evidence commit 05906ca6305d97e985ea5aaad7720cbe310aeafe was pushed to origin/main. A fresh fetch confirmed HEAD and origin/main both resolve to this commit. The Render blueprint has autoDeployTrigger: commit, so pushing can trigger a backend rebuild. This commit changes no backend/frontend runtime application source and applies no SQL migration; it adds tests, documentation/evidence, and the read-only SQL preflight type fix. The actual hosting deployment status is not observable from repository configuration and remains unverified.
+
 ## Decision
 
 The AR1/PM1/ER1 sequence now passes in isolated in-memory PGlite, including the prerequisite preflight and ER1 rollback guards. **Production execution is still not ready and no remote migration was run.** The current target project's identity/schema is unknown, no persistent PostgreSQL 17 rehearsal database is available, and no verified project-specific backup/restore was performed.

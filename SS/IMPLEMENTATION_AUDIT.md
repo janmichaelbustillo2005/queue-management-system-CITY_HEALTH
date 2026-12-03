@@ -1,6 +1,11 @@
 # Follow-on status update — 3 December 2026 (Asia/Manila)
 
-This section supersedes the prior 3 December status block where they differ. Starting revision was `f4684c6` on `main`/`origin/main`; no pre-existing local changes were present. This follow-on has local, uncommitted updates to the SQL preflight, four backend integration-test files, and the evidence reports. Nothing was committed, pushed, or deployed during this follow-on.
+
+## Git and deployment update - 3 December 2026
+
+The approved follow-on implementation/evidence commit 05906ca6305d97e985ea5aaad7720cbe310aeafe was pushed to origin/main. A fresh fetch confirmed HEAD and origin/main both resolve to this commit. The Render blueprint has autoDeployTrigger: commit, so pushing can trigger a backend rebuild. This commit changes no backend/frontend runtime application source and applies no SQL migration; it adds tests, documentation/evidence, and the read-only SQL preflight type fix. The actual hosting deployment status is not observable from repository configuration and remains unverified.
+
+This section supersedes the prior 3 December status block where they differ. Starting revision was `f4684c6` on `main`/`origin/main`; no pre-existing local changes were present. The reviewed SQL preflight, test, and evidence follow-on was committed as `05906ca6305d97e985ea5aaad7720cbe310aeafe` and pushed to `origin/main`, confirmed by a fresh fetch. No production migration or credential change was made; deployment status remains unverified.
 
 | Area | New evidence | Status |
 |---|---|---|
